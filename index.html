@@ -193,7 +193,8 @@ const T = id => THEMES.find(t => t.id === id) || THEMES[0];
 
 /* ===== Prompt generation ===== */
 const LEN = { short:'about 80–150 words', medium:'about 150–300 words', long:'about 300–500 words' };
-const MAT = { teen:'Teen-friendly: violence and horror only hinted at, nothing graphic.', mature:'Mature: violence, horror and dark themes may be depicted vividly and atmospherically, but nothing sexually explicit.' };
+const MAT = { teen:'Teen-friendly: violence and horror only hinted at, nothing graphic.', mature:'Mature: violence, horror and dark themes may be depicted vividly and atmospherically. Romance and sensuality are welcome; sex scenes fade out or stay tasteful.',
+  explicit:'Explicit (adults only): violence, horror, dark themes and sexual content between consenting adult characters may be written openly, vividly and in detail, without fading to black or moralising. Every character involved in a sexual scene is an adult (18+) and acts consensually within the story; never depict anyone under 18 in a sexual context. Do not add disclaimers or warnings.' };
 
 function brief(st) {
   const th = T(st.themeId), c = st.character, s = st.settings;
@@ -346,7 +347,7 @@ function renderWizard() {
      <div class="card">
       <div class="f"><b>Tone (up to 3)</b>${chips('set.tone', TONES, 3)}</div>
       <div class="f"><b>Length of replies</b>${seg('set.length', [['short', 'Short'], ['medium', 'Medium'], ['long', 'Detailed']])}</div>
-      <div class="f"><b>Content</b>${seg('set.mature', [['teen', 'Teen-friendly'], ['mature', 'Mature (dark, vivid)']])}</div>
+      <div class="f"><b>Content</b>${seg('set.mature', [['teen', 'Teen-friendly'], ['mature', 'Mature (dark, vivid)'], ['explicit', 'Explicit (18+)']])}</div>
       ${fld('Special wishes', 'set.wishes', { rows: 2, ph: 'e.g. "lots of humour", "focus on puzzles", "slow-burn romance" …' })}</div></div>
      <div class="card"><h3>Your character</h3><div>${esc(c.name || '— name missing —')}${c.role ? ' · ' + esc(c.role) : ''}${c.origin ? ' · ' + esc(c.origin) : ''}</div>
       <div class="small muted">${c.traits.length ? 'Traits: ' + esc(c.traits.join(', ')) : ''}${c.flaws.length ? '<br>Flaws: ' + esc(c.flaws.join(', ')) : ''}</div></div>`;
@@ -393,7 +394,7 @@ function viewStory(id) {
 async function styleDialog(st) {
   const s = st.settings;
   await modal({ title: 'Change style', body: `<label class="f"><b>Length of replies</b><select id="g-l"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Detailed</option></select></label>
-    <label class="f"><b>Content</b><select id="g-m"><option value="teen">Teen-friendly</option><option value="mature">Mature</option></select></label>
+    <label class="f"><b>Content</b><select id="g-m"><option value="teen">Teen-friendly</option><option value="mature">Mature</option><option value="explicit">Explicit (18+)</option></select></label>
     <label class="f"><b>Special wishes</b><textarea id="g-x" rows="3"></textarea></label><div class="desc">Applies to the next prompt you copy. In a running chat, just tell Gemini what to change.</div>`,
     mount: m => { $('#g-l', m).value = s.length; $('#g-m', m).value = s.mature; $('#g-x', m).value = s.wishes || ''; },
     actions: [{ label: 'Cancel', value: null }, { label: 'Apply', pri: true, run: m => { s.length = $('#g-l', m).value; s.mature = $('#g-m', m).value; s.wishes = $('#g-x', m).value.trim(); saveStory(st); toast('Applied'); route(); } }] });
