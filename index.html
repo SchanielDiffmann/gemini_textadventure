@@ -1,171 +1,91 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0e13">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Abenteuer">
+<meta name="apple-mobile-web-app-title" content="Adventures">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Abenteuer-Archiv – Textadventures mit Gemini</title>
+<title>Adventure Forge – Prompt builder for Gemini text adventures</title>
 <style>
 :root{--bg:#0d0e13;--panel:#161822;--panel2:#1d2030;--line:#2a2e42;--ink:#e9e6df;--muted:#9a98a6;--accent:#d4a24c;--danger:#e2625b;--ok:#6cc58b;
 --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--story:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-.wrap{max-width:1080px;margin:0 auto;padding:20px 18px 80px}
-/* nav */
+*{box-sizing:border-box}html,body{min-height:100%}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+a{color:var(--accent)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 90px}
 .nav{position:sticky;top:0;z-index:20;background:rgba(13,14,19,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav-in{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:6px}
-.brand{font-family:var(--story);font-size:20px;font-weight:700;letter-spacing:.3px;margin-right:auto;color:var(--ink);text-decoration:none}
-.brand span{color:var(--accent)}
-.tab{padding:7px 13px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:600;border:0;background:none}
+.nav-in{max-width:1000px;margin:0 auto;padding:10px 18px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:6px}
+.brand{font-family:var(--story);font-size:20px;font-weight:700;margin-right:auto;color:var(--ink);text-decoration:none;white-space:nowrap}.brand span{color:var(--accent)}
+.tab{padding:7px 13px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:600;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center}
 .tab:hover{color:var(--ink)}.tab.on{background:var(--panel2);color:var(--ink)}
 .tab .n{background:var(--accent);color:#111;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:5px}
-/* generic */
-h1,h2,h3{font-family:var(--story);margin:0 0 .4em;line-height:1.2}
-h1{font-size:34px}h2{font-size:24px}h3{font-size:17px}
+h1,h2,h3{font-family:var(--story);margin:0 0 .4em;line-height:1.2}h1{font-size:34px}h3{font-size:17px}
 .muted{color:var(--muted)}.small{font-size:13px}
-.btn{background:var(--panel2);border:1px solid var(--line);padding:9px 15px;border-radius:10px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
-.btn:hover{border-color:var(--accent)}
-.btn.pri{background:var(--accent);color:#14110a;border-color:var(--accent)}
-.btn.pri:hover{filter:brightness(1.08)}
-.btn.danger{color:var(--danger)}.btn.sm{padding:5px 10px;font-size:13px}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.banner{background:#2a2112;border:1px solid #5b4720;color:#f0d9a6;border-radius:12px;padding:12px 14px;margin:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.banner.err{background:#2b1514;border-color:#6b2b27;color:#f3b8b4}
-/* home */
+.btn{background:var(--panel2);border:1px solid var(--line);padding:9px 15px;border-radius:10px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:42px}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);color:#14110a;border-color:var(--accent)}
+.btn.big{font-size:16px;min-height:52px;padding:12px 14px}.row>.btn.big{flex:1;min-width:0}.btn.danger{color:var(--danger)}.btn.sm{padding:5px 10px;font-size:13px;min-height:36px}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .hero{padding:26px 0 8px}.hero p{max-width:620px;color:var(--muted);font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;margin-top:18px}
-.tcard{--c:#888;position:relative;display:flex;flex-direction:column;gap:6px;min-height:170px;padding:18px;border-radius:16px;text-decoration:none;color:var(--ink);overflow:hidden;
+.tcard{--c:#888;display:flex;flex-direction:column;gap:6px;min-height:170px;padding:18px;border-radius:16px;text-decoration:none;color:var(--ink);overflow:hidden;
 border:1px solid color-mix(in srgb,var(--c) 35%,#222);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 30%,#14151d) 0%,#13141b 70%);transition:transform .15s,border-color .15s}
-.tcard:hover{transform:translateY(-3px);border-color:var(--c)}
-.tcard .ic{font-size:34px;line-height:1}.tcard h3{font-size:20px;margin:6px 0 0}
+.tcard:hover{transform:translateY(-3px);border-color:var(--c)}.tcard .ic{font-size:34px;line-height:1}.tcard h3{font-size:20px;margin:6px 0 0}
 .tcard p{margin:0;color:#c8c5cf;font-size:13.5px;flex:1}.tcard .go{color:var(--c);font-weight:700;font-size:13px}
 .cont{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px}
-/* stories */
 .slist{display:grid;gap:12px;margin-top:16px}
-.story{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:14px;border-left:4px solid var(--c,#888)}
-.story .ic{font-size:34px;text-align:center}
-.story h3{margin:0 0 2px}.story .snip{color:var(--muted);font-size:13.5px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--story)}
+.story{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:14px;border-left:4px solid var(--c,#888);margin:0}
+.story .ic{font-size:34px;text-align:center}.story h3{margin:0 0 2px}
+.story .snip{color:var(--muted);font-size:13.5px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--story)}
 .story .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:640px){.story{grid-template-columns:44px 1fr}.story .acts{grid-column:1/-1;justify-content:flex-start}}
 .empty{text-align:center;padding:50px 10px;color:var(--muted)}
-/* wizard */
-.steps{display:flex;gap:6px;margin:16px 0 20px;flex-wrap:wrap}
-.stp{flex:1;min-width:120px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:13px;text-align:left}
+.steps{display:flex;gap:6px;margin:16px 0 20px}
+.stp{flex:1;min-width:0;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:13px;text-align:left}
 .stp.on{border-color:var(--accent);color:var(--ink)}.stp.done{color:var(--ok)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:700px){.cols{grid-template-columns:1fr}}
 .f{display:block;margin-bottom:14px}.f>b{display:block;font-size:13px;margin-bottom:4px;color:var(--muted);font-weight:600}
-input[type=text],input[type=password],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--accent)}
-textarea{resize:vertical;min-height:80px}
+input[type=text],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{resize:vertical;min-height:80px}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.btn{flex:none}
 .desc{font-size:12.5px;color:var(--muted);margin-top:4px;min-height:1.2em}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px;min-height:38px}
 .chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:#14110a;border-color:var(--accent);font-weight:600}
-.attr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.attr .d{grid-column:1;font-size:12.5px;color:var(--muted)}
-.attr .ctl{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:10px}
-.attr .ctl button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:18px;line-height:1}
-.attr .ctl b{width:22px;text-align:center;font-size:18px}
-.pips{display:flex;gap:3px;margin-top:3px}.pip{width:14px;height:6px;border-radius:3px;background:var(--line)}.pip.on{background:var(--accent)}
-.pool{font-weight:700}.pool.zero{color:var(--ok)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
-.seg button{border:0;background:var(--panel2);padding:8px 14px;border-right:1px solid var(--line);color:var(--muted)}
+.seg button{border:0;background:var(--panel2);padding:9px 14px;border-right:1px solid var(--line);color:var(--muted)}
 .seg button:last-child{border-right:0}.seg button.on{background:var(--accent);color:#14110a;font-weight:700}
 .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:7px}
 .opt.on{border-color:var(--accent);background:#2a2415}
-.wiznav{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
-/* game */
-body.play{overflow:hidden;position:fixed;inset:0;width:100%}
-.game{display:grid;grid-template-columns:1fr 310px;grid-template-rows:auto minmax(0,1fr);height:var(--vh,100dvh);overflow:hidden}
-.ghead{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
-.ghead .t{flex:1;min-width:0;font-family:var(--story);font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gmain{display:flex;flex-direction:column;min-height:0;min-width:0}
-.log{flex:1;overflow-y:auto;padding:22px 18px 10px;scroll-behavior:smooth}
-.log-in{max-width:760px;margin:0 auto}
-.msg{margin-bottom:22px;animation:fade .4s ease}
-@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.msg.gm{font-family:var(--story);font-size:18px;line-height:1.7}
-.msg.gm p{margin:0 0 .85em}
-.msg.pl{background:var(--panel2);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;color:#d8d4cb;white-space:pre-wrap}
-.msg.pl small{color:var(--muted);margin-left:8px}
-.msg.gm.first::first-letter{font-size:3em;float:left;line-height:.9;padding:4px 8px 0 0;color:var(--accent)}
-.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:5px;animation:b 1.2s infinite}
-.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
-@keyframes b{0%,80%,100%{opacity:.2}40%{opacity:1}}
-.over{border:1px solid var(--danger);color:#f3b8b4;background:#2b1514;border-radius:12px;padding:14px;text-align:center;margin:12px 0}
-.composer{border-top:1px solid var(--line);background:var(--panel);padding:10px 14px 14px}
-.comp-in{max-width:760px;margin:0 auto}
-.choices{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
-.choice{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13.5px;text-align:left}
-.choice:hover{border-color:var(--accent)}
-.inrow{display:flex;gap:8px;align-items:flex-end}
-.inrow textarea{min-height:46px;max-height:160px}
-.side{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px}
-.side h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:16px 0 6px;font-family:var(--ui)}
-.side h2{font-size:21px;margin:0}
-.bar{height:9px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8443d,#e2625b)}
-.bar.r i{background:linear-gradient(90deg,#7b5bd6,#a98cf5)}
-.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0}
-.side ul{margin:0;padding-left:18px;font-size:14px}.side li{margin:2px 0}
-.side textarea{font-size:12.5px;min-height:120px}
-.sbtn{display:none}
-@media(max-width:900px){
-.game{grid-template-columns:1fr}.side{position:fixed;inset:49px 0 0 auto;width:min(340px,92vw);transform:translateX(105%);transition:transform .25s;z-index:30;box-shadow:-10px 0 30px #000a}
-.side.open{transform:none}.sbtn{display:inline-flex}
-.msg.gm{font-size:17px}}
-/* modal / toast */
+.wiznav{display:flex;justify-content:space-between;margin-top:18px;gap:10px;flex-wrap:wrap}
+.steps-l{margin:0;padding-left:20px}.steps-l li{margin:6px 0}
+.pv{font:12.5px/1.45 ui-monospace,Menlo,monospace;min-height:220px}
 .ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px}
-.modal h2{font-size:21px}.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.menu .btn{width:100%;justify-content:flex-start;margin-bottom:7px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:9px 16px;border-radius:99px;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s}
-#toast.show{opacity:1}
-/* ---- Handy ---- */
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-.nav-in{padding-top:max(10px,env(safe-area-inset-top))}
-.ghead{padding-top:max(8px,env(safe-area-inset-top))}
-.composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
-.btn,.chip,.choice,.tab{min-height:40px}
-.btn.sm{min-height:36px}
+.modal h2{font-size:21px;font-family:var(--story)}.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000e;border:1px solid var(--line);padding:10px 16px;border-radius:99px;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;max-width:92vw;text-align:center}#toast.show{opacity:1}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
 @media(max-width:900px){
- input[type=text],input[type=password],input[type=number],textarea,select{font-size:16px}
- .wrap{padding:14px 14px 70px}h1{font-size:26px}
- .nav-in{gap:2px;padding-left:12px;padding-right:12px}.brand{font-size:17px}.tab{padding:7px 9px;font-size:14px;white-space:nowrap}.brand{white-space:nowrap}
+ input[type=text],textarea,select{font-size:16px}
+ .wrap{padding:14px 14px 90px}h1{font-size:26px}
+ .nav-in{gap:2px;padding-left:12px;padding-right:12px}.brand{font-size:17px}.tab{padding:7px 9px;font-size:14px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}.tcard{min-height:150px;padding:14px}.tcard h3{font-size:17px}.tcard p{font-size:12.5px}
- .steps{display:grid;grid-template-columns:1fr 1fr}.stp{min-width:0}
- .choices{flex-wrap:nowrap;overflow-x:auto;margin-left:-14px;margin-right:-14px;padding:0 14px 4px;scrollbar-width:none}
- .choices::-webkit-scrollbar{display:none}.choice{white-space:nowrap;flex:none;max-width:82vw;overflow:hidden;text-overflow:ellipsis}
- .log{padding:16px 14px 6px}.side{inset:calc(49px + env(safe-area-inset-top)) 0 0 auto}
- .wiznav{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 max(10px,env(safe-area-inset-bottom));flex-wrap:wrap}
- .modal{padding:16px}
+ .story{grid-template-columns:44px 1fr}.story .acts{grid-column:1/-1;justify-content:flex-start}
+ .wiznav{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 max(10px,env(safe-area-inset-bottom))}
 }
 @media(max-width:380px){.grid{grid-template-columns:1fr}}
-code{background:var(--bg);padding:1px 6px;border-radius:5px}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="modal-root"></div>
-<div id="toast"></div>
+<div id="app"></div><div id="modal-root"></div><div id="toast"></div>
 <script>
 'use strict';
-/* =====================================================================
-   Helpers
-   ===================================================================== */
+/* ===== Helpers ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -173,703 +93,345 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const split2 = s => { const i = s.indexOf(' – '); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 3)]; };
-function md(t) {
-  let h = esc(t).replace(/\*\*(.+?)\*\*/gs, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
-  return h.split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
-}
 function ago(ts) {
   const m = Math.round((Date.now() - ts) / 60000);
-  if (m < 1) return 'gerade eben'; if (m < 60) return `vor ${m} Min.`;
-  const h = Math.round(m / 60); if (h < 24) return `vor ${h} Std.`;
-  const d = Math.round(h / 24); if (d < 30) return `vor ${d} Tag${d > 1 ? 'en' : ''}`;
-  return new Date(ts).toLocaleDateString('de-DE');
+  if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
+  const d = Math.round(h / 24); if (d < 30) return `${d} day${d > 1 ? 's' : ''} ago`;
+  return new Date(ts).toLocaleDateString('en-GB');
 }
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3000); }
 function download(name, text, mime = 'text/plain') {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' }));
-  a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; }
 }
 const getPath = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
 const setPath = (o, p, v) => { const ks = p.split('.'); const l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; };
 
-/* =====================================================================
-   Storage  (localStorage: je Geschichte ein eigener Eintrag)
-   ===================================================================== */
+/* ===== Storage ===== */
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('⚠ Speichern fehlgeschlagen (Speicher voll oder gesperrt)'); return false; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('⚠ Saving failed (storage full or blocked)'); return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
-const settings = Object.assign({ apiKey: '', model: 'gemini-flash-latest' }, LS.get('ta.settings', {}));
-const saveSettings = () => LS.set('ta.settings', settings);
 function listStories() {
   const out = [];
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ta.story.')) { const s = LS.get(k); if (s && s.id) out.push(s); } } } catch (e) {}
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ta.story.')) { const s = LS.get(k); if (s && s.id && s.character) out.push(s); } } } catch (e) {}
   return out.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 const loadStory = id => LS.get('ta.story.' + id);
 function saveStory(s) { s.updatedAt = Date.now(); return LS.set('ta.story.' + s.id, s); }
 
-/* =====================================================================
-   Themen
-   Format origins/roles/items: "Name – Beschreibung"
-   ===================================================================== */
-const GENERIC_TRAITS = ['Scharfsinnig','Eiserner Wille','Blitzschnelle Reflexe','Geborener Anführer','Überlebenskünstler','Gelehrt','Vom Glück verfolgt','Sprachbegabt','Gutes Gedächtnis','Zäh wie Leder'];
-const GENERIC_FLAWS = ['Hitzköpfig','Schulden bei gefährlichen Leuten','Misstrauisch','Gierig','Lügt zwanghaft','Rachsüchtig','Neugierde ohne Vorsicht'];
+/* ===== Content ===== */
+const PERS = ['Curious','Brave','Cautious','Sarcastic','Loyal','Distrustful','Idealistic','Impulsive','Friendly','Taciturn','Ambitious','Compassionate'];
+const FLAWS = ['Proud','Gullible','Hot-tempered','Dishonest','Fearful','Vengeful','Stubborn','Naive'];
+const TONES = ['Suspenseful','Dark','Humorous','Romantic','Mysterious','Emotional','Scary','Epic','Cozy'];
 const THEMES = [
- { id:'fantasy', name:'Hochfantasy', icon:'🐉', color:'#d4a24c', tagline:'Drachen, Magie, uralte Königreiche und vergessene Ruinen.',
-   gm:'Klassische High-Fantasy: Magie, Götter, Königreiche, Dungeons, Monster und verschiedene Völker. Heroisch, aber mit echten Risiken und moralischen Entscheidungen. Erfinde eine eigene, detailreiche Welt mit Namen und Geschichte.',
-   originLabel:'Volk', origins:['Mensch – Vielseitig und ehrgeizig','Elf – Langlebig, naturverbunden, scharfe Sinne','Zwerg – Zäh, handwerklich begabt, stur','Halbling – Klein, glückbegünstigt, unauffällig','Halb-Ork – Kräftig, von vielen beargwöhnt','Tiefling – Gezeichnet von altem Blut'],
-   roleLabel:'Klasse', roles:['Krieger – Meister von Stahl und Schild','Magier – Beherrscht die arkanen Künste','Schurke – Schatten, Schlösser und Dolche','Kleriker – Diener einer Gottheit, Heiler','Waldläufer – Jäger und Fährtenleser','Barde – Geschichten, Lieder und Lügen','Alchemist – Tränke, Gifte und Experimente'],
-   attrs:['Stärke – Nahkampf, rohe Kraft','Geschick – Schleichen, Fernkampf, Akrobatik','Verstand – Wissen, Magie, Logik','Willen – Mut, Widerstand gegen Furcht und Zauber','Charisma – Überzeugen, Täuschen, Führen'],
-   traits:['Scharfsinnig','Eiserner Wille','Katzenhafte Reflexe','Geborener Anführer','Naturverbunden','Gelehrt','Glückspilz','Sprachbegabt','Tierfreund','Zäh wie Leder'],
-   flaws:['Hitzköpfig','Schulden bei gefährlichen Leuten','Abergläubisch','Gierig','Misstrauisch','Lügt zwanghaft','Alkohol-Schwäche'],
-   items:['Schwert und Schild','Langbogen mit Köcher','Zauberstab und Zauberbuch','Diebeswerkzeug','Zwei Heiltränke','Alte Wanderkarte','Treues Pferd','Laute','Kräuterbeutel und Giftphiolen','Heiliges Symbol'],
-   starts:['Eine verrauchte Taverne an einer Kreuzung – ein Fremder bietet dir einen heiklen Auftrag an','Ein Überfall auf die Handelskarawane, in der du reist','Du erwachst in uralten Ruinen und erinnerst dich nur an deinen Namen','Ankunft in der Hauptstadt während eines Festes – dann geschieht ein Mord'],
+ { id:'fantasy', name:'High Fantasy', icon:'🐉', color:'#d4a24c', tagline:'Dragons, magic, ancient kingdoms and forgotten ruins.',
+   world:'Classic high fantasy: magic, gods, kingdoms, ruins, monsters and many peoples. Heroic, but with real risks and moral choices. Invent a detailed world of your own with names and history.',
+   originLabel:'Race / origin', origins:['Human – Versatile and ambitious','Elf – Long-lived, close to nature','Dwarf – Tough, gifted craftsfolk','Halfling – Small, unnoticed, lucky','Half-orc – Strong, often distrusted','Tiefling – Marked by ancient blood'],
+   roleLabel:'Profession / calling', roles:['Warrior','Mage','Rogue','Healer / Cleric','Ranger','Bard','Alchemist','Scholar'],
+   starts:['A smoky tavern at a crossroads – a stranger offers you a risky job','Your merchant caravan is ambushed','You wake up in ancient ruins remembering only your name','You arrive in the capital during a festival – then a murder happens'],
    names:['Aldric','Lyra','Thorin','Mira','Kael','Seraphine','Bram','Elowen','Garrick','Isolde'] },
- { id:'darkfantasy', name:'Düstere Fantasy', icon:'🩸', color:'#a8403a', tagline:'Pest, Inquisition und Dämonen. Hoffnung ist ein knappes Gut.',
-   gm:'Grimdark-Fantasy in einer pestgeplagten, mittelalterlichen Welt: Inquisition, Kulte, Dämonen, Seuchen, Söldner, moralische Grauzonen. Die Welt ist brutal und unfair; Siege kosten etwas. Magie ist selten, gefährlich und fordert Preise.',
-   originLabel:'Herkunft', origins:['Moorbauer – Hart, arm, abergläubisch','Gestürzter Adel – Verlorener Name und Besitz','Söldnerkind – Aufgewachsen im Tross','Kultabtrünniger – Kennt die dunklen Riten','Gezeichneter – Von Dämonen berührt'],
-   roleLabel:'Beruf', roles:['Söldner – Schwert für Silber','Inquisitor – Jäger der Ketzer','Hexenmeister – Dunkle Gaben, hoher Preis','Grabräuber – Beute aus den Gräbern der Toten','Feldscher – Wundarzt zwischen den Fronten','Jäger – Spurenleser und Monsterkenner'],
-   attrs:['Kraft – Waffen, Ausdauer','Gewandtheit – Ausweichen, Schleichen','Verstand – Wissen, Heilkunde','Willenskraft – Gegen Wahnsinn und Verderbnis','Ausstrahlung – Einschüchtern, Feilschen'],
-   traits:['Narben-erprobt','Immun gegen Schrecken','Scharfer Blick','Giftkunde','Eiskalt','Treuer Hund','Gutes Gedächtnis','Lautloser Schritt'],
-   flaws:['Albträume','Trunksucht','Verfolgt von der Inquisition','Misstrauen gegen alle','Blutrausch','Schuld der Vergangenheit'],
-   items:['Rostiges Langschwert','Armbrust','Fackeln und Zunderkasten','Wundnähzeug','Silberdolch','Gifte','Glückskette (oder Fluch?)','Abgegriffenes Gebetbuch'],
-   starts:['Ein Dorf, in dem die Pest ausgebrochen ist – und niemand darf hinaus','Du wirst als Zeuge zu einer Hinrichtung gerufen','Ein Söldnerlager nach der Schlacht, ein Befehlshaber ist verschwunden','Ein verfluchter Wald, in den jeder Jäger nur einmal geht'],
+ { id:'darkfantasy', name:'Dark Fantasy', icon:'🩸', color:'#a8403a', tagline:'Plague, inquisition and demons. Hope is scarce.',
+   world:'Grimdark fantasy in a plague-ridden medieval world: inquisition, cults, demons, disease, mercenaries, moral grey areas. The world is brutal and unfair; victories cost something. Magic is rare, dangerous and demands a price.',
+   originLabel:'Origin', origins:['Bog farmer – Hard, poor, superstitious','Fallen nobility – Lost name and lands','Mercenary brat – Raised in the war camp','Cult defector – Knows the dark rites','Marked one – Touched by demons'],
+   roleLabel:'Profession', roles:['Sellsword','Inquisitor','Warlock','Grave robber','Field surgeon','Hunter'],
+   starts:['A village struck by plague – and nobody is allowed to leave','You are summoned as a witness to an execution','A mercenary camp after battle; a commander has vanished','A cursed forest every hunter enters only once'],
    names:['Wulfric','Hedda','Gerlach','Morwen','Ansgar','Brida','Cassian','Ysolde'] },
- { id:'scifi', name:'Weltraum-Odyssee', icon:'🚀', color:'#4aa3e0', tagline:'Sternenschiffe, fremde Spezies und das Schweigen zwischen den Sternen.',
-   gm:'Space-Opera/Hard-Sci-Fi-Mischung: Sternenschiffe, Raumstationen, Konzerne und Allianzen, fremde Spezies, Anomalien, Erstkontakte. Technologie ist plausibel beschrieben, Entscheidungen haben politische und moralische Folgen. Erfinde Schiffe, Fraktionen und Sternensysteme mit Namen.',
-   originLabel:'Herkunft', origins:['Terraner – Von der Erde','Marskolonist – Rote Erde, harte Kindheit','Stationskind – Im Orbit geboren, nie Wind gespürt','Cyborg – Mit Implantaten augmentiert','Fremdspezies – Ein Wesen von den Randwelten','Androide – Künstlich, aber mit eigenem Willen'],
-   roleLabel:'Beruf', roles:['Pilot – Fliegt alles, was Triebwerke hat','Ingenieur – Hält das Schiff am Laufen','Wissenschaftler – Forscht an Anomalien','Schmuggler – Fracht ohne Fragen','Offizier – Kommando und Taktik','Medic – Heilt Mensch und Alien','Hacker – Systeme sind Türen'],
-   attrs:['Körper – Kraft und Ausdauer','Reflexe – Schießen, Fliegen, Ausweichen','Intellekt – Technik, Wissenschaft, Hacking','Willen – Nerven, Fokus','Charme – Verhandeln, Täuschen, Führen'],
-   traits:['Ruhiger Pilot','Technisches Genie','Fließend in Alien-Sprachen','Beziehungen auf den Stationen','Nullschwerkraft-erfahren','Kampfausbildung','Lügt überzeugend','Detailgedächtnis'],
-   flaws:['Schulden bei einem Syndikat','Klaustrophobie','Von einem Konzern gesucht','Zweifelhafte Loyalität','Medikamentenabhängig','Traumatisiert'],
-   items:['Blaster-Pistole','Multitool','Medikit','Datenpad mit Hacking-Tools','Raumanzug','Kleines altes Schiff','Universal-Translator','Persönliches Schildarmband'],
-   starts:['Ein Notsignal von einem scheinbar verlassenen Frachter','Du erwachst viel zu früh aus dem Kryoschlaf – das Schiff ist still','Ein Schmuggel-Auftrag an einer Grenzstation geht schief','Ein unbekanntes Objekt taucht im Orbit auf und sendet ein Signal'],
+ { id:'scifi', name:'Space Odyssey', icon:'🚀', color:'#4aa3e0', tagline:'Starships, alien species and the silence between the stars.',
+   world:'Space opera mixed with hard sci-fi: starships, stations, corporations and alliances, alien species, anomalies, first contact. Decisions have political and moral consequences. Invent ships, factions and star systems with names.',
+   originLabel:'Origin', origins:['Terran – From Earth','Martian colonist – Red soil, hard childhood','Station-born – Raised in orbit','Cyborg – Augmented with implants','Alien species – A being from the fringe worlds','Android – Artificial, but with a will of its own'],
+   roleLabel:'Profession', roles:['Pilot','Engineer','Scientist','Smuggler','Officer','Medic','Hacker'],
+   starts:['A distress signal from a seemingly abandoned freighter','You wake from cryosleep far too early – the ship is silent','A smuggling job at a border station goes wrong','An unknown object appears in orbit and starts transmitting'],
    names:['Kira Vance','Jonas Reik','Tali Okoro','Dex Marlow','Nova Idris','Ren Hakobyan','Sol Brandt','Ayla Voss'] },
- { id:'cyberpunk', name:'Neon-Metropole', icon:'🌃', color:'#e0489b', tagline:'Megakonzerne, Implantate, Regen aus Neonlicht. Alles hat einen Preis.',
-   gm:'Cyberpunk-Dystopie in einer riesigen Megastadt: Konzerne, Gangs, Implantate, Netrunning, KI, Straßenmedien, Überwachung. Düster, zynisch, stylish. Jede Verbesserung des Körpers kostet Menschlichkeit. Erfinde Konzerne, Viertel und NPCs mit Namen und Slang.',
-   originLabel:'Herkunft', origins:['Straßenkind – Aufgewachsen im Dreck der Unterstadt','Ex-Konzernler – Kennt die Türme von innen','Nomade – Clan der Autobahn','Gang-Aussteiger – Kennt die Blocks','Klon – Gezüchtet, nun frei'],
-   roleLabel:'Rolle', roles:['Netrunner – Kämpft im Netz','Straßensamurai – Klingen und Reflexe','Fixer – Kennt jeden, vermittelt alles','Techniker – Baut und repariert','Medtech – Flickt Körper und Chrom','Reporter – Wahrheit als Waffe'],
-   attrs:['Körper – Kraft, Ausdauer','Reflexe – Kampf, Fahren','Technik – Hacking, Reparatur','Willen – Gegen Schmerz und Einschüchterung','Straßenruf – Ansehen, Kontakte'],
-   traits:['Kampfreflexe-Implantat','Cyberdeck-Virtuose','Straßenschlau','Netzwerk an Kontakten','Photografisches Gedächtnis','Kaltblütig','Berüchtigter Name'],
-   flaws:['Chrom-Sucht','Konzern-Kopfgeld','Familie in Gefahr','Paranoid','Schlechtes Gewissen','Stimulanzien-Abhängigkeit'],
-   items:['Smartgun','Monoklinge','Cyberdeck','Stealth-Mantel','Kleine Drohne','Gefälschte ID','Stim-Packs','Altes Motorrad'],
-   starts:['Ein Job im Hochhaus eines Konzerns – der Auftraggeber stirbt vor deinen Augen','Razzia im Block – du hast ein Datenpaket, das jeder haben will','Du wachst mit fremdem Implantat in deinem Kopf auf','Ein Treffen in einer Nudelbar, das eine Falle sein könnte'],
-   resLabel:'Menschlichkeit', names:['Jax','Vex','Mika','Dre','Rhea','Kodo','Nyx','Sable'] },
- { id:'horror', name:'Cosmic Horror', icon:'🐙', color:'#58a08a', tagline:'Die 1920er. Verbotene Bücher, Nebel – und etwas, das man nicht sehen sollte.',
-   gm:'Lovecraft\'scher Cosmic Horror in den 1920er-Jahren (Neuengland, Universitäten, Hafenstädte). Langsam aufbauender Grusel, Ermittlung, verbotenes Wissen, kosmische Wesen, die Menschen nicht begreifen können. Wahnsinn ist ein Preis des Wissens. Zeige das Grauen eher durch Andeutungen als durch Monsterbeschreibung. Spieler ermitteln, sammeln Hinweise und müssen Entscheidungen unter Furcht treffen.',
-   originLabel:'Hintergrund', origins:['Bostoner Gelehrter – Akademische Familie','Kriegsveteran – Gesehen, was in Flandern geschah','Reicher Erbe – Mit Geld und Langeweile','Einwanderer – Neu in Amerika','Kleinstadtkind – Aus Arkham oder Innsmouth'],
-   roleLabel:'Beruf', roles:['Privatdetektiv – Spürnase','Professorin – Experte für Altes und Obskures','Journalist – Neugier ist sein Beruf','Arzt – Kennt den Körper, fürchtet den Geist','Antiquar – Sammler verbotener Dinge','Priester – Hält am Glauben fest','Polizist – Das Gesetz gegen das Unfassbare'],
-   attrs:['Konstitution – Körper, Nerven','Geschick – Fliehen, Schleichen, Schießen','Intellekt – Recherche, Wissen','Willenskraft – Gegen Wahnsinn','Auftreten – Befragen, Überzeugen'],
-   traits:['Okkultes Vorwissen','Fremdsprachen','Photografisches Gedächtnis','Hartnäckig','Nerven wie Drahtseile','Gute Kontakte','Medizinische Kenntnisse'],
-   flaws:['Schlaflosigkeit','Trunksucht','Neugier über Vernunft','Alte Angst (Dunkelheit, Wasser, ...)','Misstrauen','Schuldgefühle'],
-   items:['Revolver','Taschenlampe und Streichhölzer','Notizbuch','Fotoapparat','Brecheisen','Flachmann','Lupe & Pinzetten','Zeitungsarchiv-Zugang'],
-   starts:['Ein Brief eines verschollenen Onkels, der dir sein Haus vermacht','Ein nebelverhangenes Fischerdorf, in dem alle zu wenig sprechen','Die Universitätsbibliothek – du findest ein Buch, das nicht dort sein sollte','Eine Zugfahrt, die an einer Station hält, die auf keiner Karte steht'],
-   resLabel:'Geistige Stabilität', names:['Edgar','Harriet','Walter','Constance','Silas','Agnes','Victor','Eleanor'] },
- { id:'noir', name:'Detektiv-Noir', icon:'🕵️', color:'#b0b0b8', tagline:'Regen, Zigarettenrauch, Lügen. Jeder will etwas von dir.',
-   gm:'Hardboiled-Noir in einer US-Großstadt der 1940er: Regen, Jazz, Korruption, Mafia, Femmes Fatales, zynische Monologe des Protagonisten. Ermittlungsfokus mit Verhören, Hinweisen und falschen Fährten. Moralische Grauzonen, niemand ist, was er scheint. Erfinde eine Stadt mit Vierteln, Clubs und NPCs.',
-   originLabel:'Vergangenheit', origins:['Ex-Cop – Wegen Korruption gefeuert','Kriegsheimkehrer – Aus Europa zurück','Aus gutem Hause – Verstoßen oder geflohen','Straßenkind – Hat sich hochgekämpft'],
-   roleLabel:'Beruf', roles:['Privatdetektiv – Lizenz und Kater','Polizist – Marke ohne Illusionen','Reporterin – Schlagzeilen vor Wahrheit','Anwalt – Kennt jedes Schlupfloch','Barkeeper – Hört alles','Femme Fatale – Gefährlich und charmant'],
-   attrs:['Muskeln – Prügel und Durchhalten','Reflexe – Schießen, Fliehen','Scharfsinn – Hinweise deuten','Nerven – Stress, Lügen durchstehen','Charme – Verhör, Flirt, Bluff'],
-   traits:['Scharfes Auge','Gute Kontakte bei der Polizei','Kann Lügen riechen','Trinkfest','Fahrer','Meisterschütze','Bekannter Name'],
-   flaws:['Whiskey','Spielschulden','Ex-Frau im Weg','Altes Verbrechen','Zu loyal','Zynisch bis zur Selbstzerstörung'],
-   items:['Revolver','Trenchcoat und Hut','Flachmann','Notizblock','Dietriche','Oldtimer','Kamera','Messing-Schlagring'],
-   starts:['Eine elegante Klientin tritt in dein Büro – und lügt schon beim Hinsetzen','Eine Leiche im Hafen, die dir bekannt vorkommt','Ein Anruf mitten in der Nacht: "Du hast 20 Minuten."'],
+ { id:'cyberpunk', name:'Neon Metropolis', icon:'🌃', color:'#e0489b', tagline:'Megacorps, implants, rain full of neon. Everything has a price.',
+   world:'Cyberpunk dystopia in a vast megacity: corporations, gangs, implants, netrunning, AI, street media, surveillance. Dark, cynical, stylish. Every body upgrade costs a bit of humanity. Invent corporations, districts and NPCs with names and slang.',
+   originLabel:'Origin', origins:['Street kid – Raised in the undercity','Ex-corporate – Knows the towers from inside','Nomad – Highway clan','Gang defector – Knows the blocks','Clone – Grown, now free'],
+   roleLabel:'Role', roles:['Netrunner','Street samurai','Fixer','Tech','Medtech','Reporter'],
+   starts:['A job in a corporate tower – your client dies in front of you','A raid on your block – you hold a data package everyone wants','You wake up with a foreign implant in your head','A meeting in a noodle bar that might be a trap'],
+   names:['Jax','Vex','Mika','Dre','Rhea','Kodo','Nyx','Sable'] },
+ { id:'horror', name:'Cosmic Horror', icon:'🐙', color:'#58a08a', tagline:'The 1920s. Forbidden books, fog – and something you should not see.',
+   world:'Lovecraftian cosmic horror in the 1920s (New England, universities, harbour towns). Slow-building dread, investigation, forbidden knowledge, cosmic beings humans cannot comprehend. Show the horror through hints rather than monster descriptions. Discoveries slowly erode the character\'s grip on reality – narrate that, without numbers.',
+   originLabel:'Background', origins:['Boston scholar – Academic family','War veteran – Saw what happened in Flanders','Wealthy heir – Money and boredom','Immigrant – New to America','Small-town kid – From Arkham or Innsmouth'],
+   roleLabel:'Profession', roles:['Private investigator','Professor','Journalist','Doctor','Antiquarian','Priest','Police officer'],
+   starts:['A letter from a missing uncle bequeathing you his house','A fog-bound fishing village where everyone speaks too little','The university library – you find a book that should not be there','A train ride that stops at a station on no map'],
+   names:['Edgar','Harriet','Walter','Constance','Silas','Agnes','Victor','Eleanor'] },
+ { id:'noir', name:'Detective Noir', icon:'🕵️', color:'#b0b0b8', tagline:'Rain, cigarette smoke, lies. Everyone wants something from you.',
+   world:'Hardboiled noir in a 1940s US city: rain, jazz, corruption, the mob, cynical inner monologue. Investigation-driven, with interrogations, clues and red herrings. Moral grey areas; nobody is what they seem. Invent a city with districts, clubs and NPCs.',
+   originLabel:'Past', origins:['Ex-cop – Fired for corruption','War veteran – Back from Europe','Old money – Disowned or on the run','Street kid – Clawed their way up'],
+   roleLabel:'Profession', roles:['Private eye','Police detective','Reporter','Lawyer','Bartender','Femme fatale'],
+   starts:['An elegant client walks into your office – and lies before she sits down','A body in the harbour that looks familiar','A phone call in the middle of the night: "You have twenty minutes."'],
    names:['Sam','Vera','Frank','Lola','Jack','Ruby','Max','Dolores'] },
- { id:'western', name:'Wilder Westen', icon:'🤠', color:'#c8793c', tagline:'Staub, Colts und ein Preis auf deinen Kopf.',
-   gm:'Wilder Westen, 1870er-80er: Grenzstädte, Eisenbahn, Saloons, Outlaws, Kopfgeldjäger, Goldrausch, Ranchkriege, Indianerkonflikte mit Respekt und ohne Klischees. Rau, staubig, gerechtigkeitsfragen. Erfinde Städte und NPCs mit Namen und Dialekt.',
-   originLabel:'Herkunft', origins:['Südstaaten-Veteran – Verlorener Krieg','Farmerssohn – Mit Land und Schulden','Ex-Outlaw – Neuer Name, alte Narben','Einwanderer – Neu im Land','Vaquero – Aus Mexiko'],
-   roleLabel:'Beruf', roles:['Revolverheld – Schneller als sein Schatten','Kopfgeldjäger – Tot oder lebendig','Sheriff – Stern und Verantwortung','Doc – Heiler und Chirurg','Spieler – Karten, Bluff, Glück','Fallensteller – Wildnis-Kenner','Prediger – Wort und Gewissen'],
-   attrs:['Kraft – Prügeln, Ausdauer','Gewandtheit – Ziehen, Reiten, Schleichen','Verstand – Spuren lesen, Wissen','Nerven – Standhalten im Duell','Ausstrahlung – Verhandeln, Einschüchtern'],
-   traits:['Schneller Zieher','Unschlagbarer Reiter','Fährtenleser','Kartenhai','Heilkunde','Beziehungen zu Outlaws','Ehrenwort gilt'],
-   flaws:['Whiskey','Gesuchter Mann','Verlorene Liebe','Stolz','Schuldner','Alter Feind'],
-   items:['Colt Revolver','Winchester-Gewehr','Treues Pferd','Bowie-Messer','Kartenspiel','Lasso','Medizintasche','Dynamit'],
-   starts:['Du reitest in eine Stadt ein, in der dein Steckbrief an jeder Wand hängt','Ein Zug wird überfallen – du bist im Waggon','Ein sterbender Fremder drückt dir eine Karte in die Hand','Ranchkrieg: beide Seiten wollen dich anheuern'],
+ { id:'western', name:'Wild West', icon:'🤠', color:'#c8793c', tagline:'Dust, revolvers and a price on your head.',
+   world:'The Wild West, 1870s–80s: frontier towns, railroads, saloons, outlaws, bounty hunters, gold rush, range wars. Rough and dusty, with questions of justice and guilt. Invent towns and NPCs with names and dialect.',
+   originLabel:'Origin', origins:['Confederate veteran – A lost war','Farmer\'s son – Land and debts','Ex-outlaw – New name, old scars','Immigrant – New to the country','Vaquero – From Mexico'],
+   roleLabel:'Profession', roles:['Gunslinger','Bounty hunter','Sheriff','Doc','Gambler','Trapper','Preacher'],
+   starts:['You ride into a town where your wanted poster hangs on every wall','A train is being robbed – and you are in the carriage','A dying stranger presses a map into your hand','Range war: both sides want to hire you'],
    names:['Wyatt','Clementine','Jebediah','Abigail','Silas','Josephine','Cole','Nell'] },
- { id:'postapo', name:'Ödland', icon:'☢️', color:'#9cb04a', tagline:'Nach dem Fall. Wasser ist Währung, Vertrauen ist Luxus.',
-   gm:'Post-apokalyptisches Ödland Jahrzehnte nach einer Katastrophe: Ruinen, Strahlung, Mutanten, Siedlungen, Banden, verborgene Bunker, Tech-Überreste der alten Welt. Überleben und Ressourcenmangel stehen im Fokus; Menschlichkeit gegen Not. Erfinde Siedlungen, Fraktionen und NPCs mit Namen.',
-   originLabel:'Herkunft', origins:['Bunkerkind – Nie draußen gewesen','Wüstennomade – Zieht mit der Karawane','Ex-Soldat – Der alten Armee','Mutant – Anders, aber stark','Stadtratte – Aufgewachsen in Ruinen'],
-   roleLabel:'Beruf', roles:['Plünderer – Findet das Nützliche','Mechaniker – Baut aus Schrott Wunder','Jägerin – Fleisch und Fährten','Medic – Mit wenig viel erreichen','Händler – Tauschen und Täuschen','Wächter – Schützt Siedlungen'],
-   attrs:['Kraft – Nahkampf, Tragen','Gewandtheit – Schleichen, Schießen','Verstand – Technik, Wissen','Zähigkeit – Strahlung und Hunger','Ausstrahlung – Handel, Führung'],
-   traits:['Ödland-Kenner','Technikverständnis','Kann Wasser finden','Immunität gegen Strahlung (teilweise)','Kennt alte Funkfrequenzen','Zielsicher','Gut mit Tieren'],
-   flaws:['Verstrahlt','Paranoid','Albträume vom Fall','Schulden bei Warlord','Hungrig','Hinkt'],
-   items:['Selbstgebautes Gewehr','Gasmaske','Geigerzähler','Schrottpanzer','Wasserfilter','Werkzeugkasten','Funkgerät','Hund'],
-   starts:['Dein Wasser ist fast leer, am Horizont erscheint eine Siedlung','Du findest einen verschlossenen Bunker','Eine Karawane, der du dich anschließt, wird verfolgt','Ein sterbender Fremder gibt dir ein Funkgerät und eine Koordinate'],
-   resLabel:'', names:['Rust','Ash','Mara','Cobb','Dust','Juno','Tank','Wren'] },
- { id:'pirates', name:'Piraten', icon:'🏴‍☠️', color:'#2fa3a0', tagline:'Segel, Rum und Schätze. Das Meer vergisst nichts.',
-   gm:'Goldenes Zeitalter der Piraterie (frühes 18. Jh.), Karibik: Segelschiffe, Seeschlachten, Schatzinseln, Kolonialmächte, Meuterei, Rum, Stürme und eine Prise Aberglaube (optional leichte übernatürliche Elemente). Abenteuerlich, schwungvoll, mit Humor und Gefahr. Erfinde Häfen, Schiffe, NPCs mit Namen.',
-   originLabel:'Herkunft', origins:['Entlaufener Matrose – Hat die Marine satt','Adelsspross – Flüchtig mit Titel','Ex-Marine-Offizier – Kennt die Flotte','Küstenkind – Aufgewachsen im Hafen','Gestrandeter – Überlebender eines Schiffbruchs'],
-   roleLabel:'Posten', roles:['Kapitän – Führt Schiff und Mannschaft','Navigator – Kennt Sterne und Stürme','Kanonier – Macht den größten Lärm','Schiffsarzt – Mit Säge und Rum','Schmuggler – Ware ohne Zoll','Bootsmann – Hält die Crew in Ordnung'],
-   attrs:['Kraft – Entern, Heben, Prügeln','Geschick – Fechten, Klettern, Pistolen','Verstand – Navigation, Planen','Mut – Standhaft gegen Sturm und Kugeln','Charisma – Verhandeln, Anführen'],
-   traits:['Seebeine','Meisterfechter','Sternenkunde','Glückskind','Sprachen der Karibik','Trinkfest','Berüchtigter Ruf'],
-   flaws:['Seekrank','Rum','Spielschuld','Kopfgeld','Aberglaube','Wankelmütig'],
-   items:['Entersäbel','Steinschlosspistolen','Fernrohr','Kompass','Schatzkarte (halb)','Kleines Beiboot','Rumfass','Geheimer Brief'],
-   starts:['Dein Schiff liegt in der Flaute – und die Vorräte werden knapp','Du erbst eine halbe Schatzkarte von einem Sterbenden','Meuterei an Bord – du stehst zwischen den Fronten','Ein Königsschiff voller Gold am Horizont'],
+ { id:'postapo', name:'Wasteland', icon:'☢️', color:'#9cb04a', tagline:'After the fall. Water is currency, trust is a luxury.',
+   world:'A post-apocalyptic wasteland decades after a catastrophe: ruins, radiation, mutants, settlements, raiders, hidden bunkers, remnants of the old world. Survival and scarcity are central; humanity versus need. Invent settlements, factions and NPCs with names.',
+   originLabel:'Origin', origins:['Vault kid – Never been outside','Desert nomad – Travels with the caravan','Ex-soldier – Of the old army','Mutant – Different, but strong','City rat – Raised in the ruins'],
+   roleLabel:'Profession', roles:['Scavenger','Mechanic','Hunter','Medic','Trader','Guard'],
+   starts:['Your water is almost gone; a settlement appears on the horizon','You find a sealed bunker','The caravan you joined is being followed','A dying stranger hands you a radio and a set of coordinates'],
+   names:['Rust','Ash','Mara','Cobb','Dust','Juno','Tank','Wren'] },
+ { id:'pirates', name:'Pirates', icon:'🏴‍☠️', color:'#2fa3a0', tagline:'Sails, rum and treasure. The sea forgets nothing.',
+   world:'The Golden Age of Piracy (early 18th century), Caribbean: sailing ships, sea battles, treasure islands, colonial powers, mutiny, storms and a touch of superstition. Adventurous, swashbuckling, with humour and danger. Invent ports, ships and NPCs with names.',
+   originLabel:'Origin', origins:['Runaway sailor – Fed up with the navy','Noble heir – A fugitive with a title','Ex-navy officer – Knows the fleet','Coast kid – Raised in the harbour','Castaway – Survivor of a shipwreck'],
+   roleLabel:'Post', roles:['Captain','Navigator','Gunner','Ship\'s surgeon','Smuggler','Boatswain'],
+   starts:['Your ship is becalmed – and supplies are running low','You inherit half a treasure map from a dying man','Mutiny on board – you stand between the factions','A king\'s ship full of gold on the horizon'],
    names:['Calico','Anne','Barnaby','Mary','Silas','Esmeralda','Jack','Isabel'] },
- { id:'custom', name:'Eigenes Szenario', icon:'✨', color:'#9a7be0', tagline:'Du bestimmst Welt, Ton und Idee – der Spielleiter macht daraus ein Abenteuer.',
-   custom:true,
-   gm:'',
-   originLabel:'Herkunft', origins:[], roleLabel:'Rolle / Beruf', roles:[],
-   attrs:['Körper – Kraft, Ausdauer, Kampf','Geschick – Reflexe, Schleichen, Fingerfertigkeit','Verstand – Wissen, Logik, Technik','Willen – Mut und Nervenstärke','Ausstrahlung – Überzeugen, Täuschen, Führen'],
-   traits:GENERIC_TRAITS, flaws:GENERIC_FLAWS, items:[], starts:[], names:['Alex','Sam','Robin','Jule','Noa','Mika','Ari','Lennox'] }
+ { id:'custom', name:'Custom Scenario', icon:'✨', color:'#9a7be0', tagline:'You define world, tone and idea – the narrator turns it into an adventure.',
+   custom:true, world:'', originLabel:'Origin', origins:[], roleLabel:'Role / profession', roles:[], starts:[], names:['Alex','Sam','Robin','Jules','Noa','Mika','Ari','Lennox'] }
 ];
 const T = id => THEMES.find(t => t.id === id) || THEMES[0];
-const attrNames = th => th.attrs.map(a => split2(a)[0]);
-const POOL = 10, ATTR_MAX = 6;
 
-/* =====================================================================
-   Gemini
-   ===================================================================== */
-const API = 'https://generativelanguage.googleapis.com/v1beta';
-const DIFF = { leicht:'Entspannt – Der Spieler soll Erfolge feiern; Tod nur bei grob fahrlässigem Verhalten.', normal:'Normal – Ausgewogen; Fehler haben Konsequenzen, Tod ist möglich.', hart:'Hart – Gnadenlos; Ressourcen knapp, Gegner clever, Fehler werden bestraft, Tod ist real und schnell möglich.' };
-const LEN = { kurz:'ca. 80–150 Wörter', mittel:'ca. 150–300 Wörter', lang:'ca. 300–500 Wörter' };
-const MAT = { jugend:'Jugendfrei: Gewalt und Grusel nur angedeutet, keine expliziten Schilderungen.', reif:'Reif: Gewalt, Grusel und düstere Themen dürfen deutlich und atmosphärisch geschildert werden, aber ohne sexuell explizite Inhalte.' };
+/* ===== Prompt generation ===== */
+const LEN = { short:'about 80–150 words', medium:'about 150–300 words', long:'about 300–500 words' };
+const MAT = { teen:'Teen-friendly: violence and horror only hinted at, nothing graphic.', mature:'Mature: violence, horror and dark themes may be depicted vividly and atmospherically, but nothing sexually explicit.' };
 
-function systemPrompt(st) {
-  const th = T(st.themeId), c = st.character, s = st.settings, S = st.state;
-  const names = attrNames(th);
-  const attrLine = names.map(n => `${n} ${c.attrs[n] ?? 1}`).join(', ');
-  const lines = [
-    ['Name', c.name], ['Alter', c.age], ['Geschlecht/Pronomen', c.gender], [th.originLabel, c.origin], [th.roleLabel, c.role], ['Aussehen', c.look],
-    ['Persönlichkeit', c.personality], ['Hintergrundgeschichte', c.backstory], ['Antrieb/Ziel', c.motivation], ['Größte Angst/Geheimnis', c.fear],
-    ['Stärken', c.traits.join(', ')], ['Schwächen', c.flaws.join(', ')], ['Ausrüstung', [...c.items, c.customItems].filter(Boolean).join(', ')]
-  ].filter(([, v]) => v && String(v).trim()).map(([k, v]) => `- ${k}: ${v}`).join('\n');
-  const resRule = th.resLabel ? `\n- Zusätzliche Ressource "${th.resLabel}": halte sie in state.res / state.resMax (Start 10/10) aktuell; sie sinkt durch einschlägige Erlebnisse und steigt durch Ruhe, Erfolge oder Rückhalt.` : '';
-  return `Du bist der Spielleiter (Game Master) eines interaktiven Text-Rollenspiels für EINEN Spieler. Antworte immer auf Deutsch.
+function brief(st) {
+  const th = T(st.themeId), c = st.character, s = st.settings;
+  const lines = [['Name', c.name], ['Age', c.age], ['Gender / pronouns', c.gender], [th.originLabel, c.origin], [th.roleLabel, c.role], ['Appearance', c.look],
+    ['Traits', (c.traits || []).join(', ')], ['Flaws', (c.flaws || []).join(', ')], ['Personality', c.personality], ['Background', c.backstory], ['Goal / drive', c.motivation], ['Greatest fear or secret', c.fear]]
+    .filter(([, v]) => v && String(v).trim()).map(([k, v]) => `- ${k}: ${v}`).join('\n');
+  return `You are the narrator and game master of an interactive text adventure for ONE player. Always reply in English.
 
-## Setting
-${th.custom ? s.premise : th.gm}
+## The world
+${th.custom ? s.premise : th.world}${s.world ? '\nAdditional world details from the player: ' + s.world : ''}
 
-## Spielercharakter
+## The player's character
 ${lines}
-Attribute (Skala 1–6, Durchschnitt ≈ 2–3): ${attrLine}
 
-## Spieleinstellungen
-- Schwierigkeit: ${DIFF[s.difficulty]}
-- Antwortlänge: ${LEN[s.length]} pro Antwort (außer eine Szene verlangt bewusst mehr oder weniger)
-- Inhalt: ${MAT[s.mature]}
-${s.wishes ? '- Besondere Wünsche des Spielers: ' + s.wishes : ''}
+## Style
+- Tone: ${(s.tone || []).length ? s.tone.join(', ') : 'your choice, fitting the setting'}
+- Length of each reply: ${LEN[s.length]} (unless a scene deliberately calls for more or less)
+- Content: ${MAT[s.mature]}
+${s.wishes ? '- Player\'s wishes: ' + s.wishes + '\n' : ''}
+## Narration rules
+1. Narrate atmospherically in the second person ("you"), present tense. Show, don't explain; use several senses; give supporting characters their own voices, goals and secrets.
+2. NEVER act, decide or feel for the player's character. Describe the world, other characters and the consequences of the player's actions – then hand control back.
+3. This is a story, not a rules system: NO stats, hit points, inventory lists or dice rolls. Success and failure come from plausibility, the situation and drama. Injuries, gear and exhaustion exist only in the narration.
+4. Do not be a yes-man. Not every idea works; the world reacts logically and with consequences. Failure should move the story forward (a complication, a price, a twist) rather than end it without reason. Do not allow the impossible – correct the player gently, in the fiction.
+5. Choices matter. Remember promises, names, places and earlier deeds, and bring them back later.
+6. End EVERY reply at a point where the player must decide or act. Do not repeat what the player already knows; keep the pace up.
+7. Introduce your own twists, puzzles and surprising encounters instead of only reacting.
+8. Text in double parentheses ((like this)) is a meta instruction or question from the player to you. Answer briefly out of character without advancing the story.
 
-## Deine Regeln
-1. Erzähle atmosphärisch in der zweiten Person ("du"), Gegenwart. Zeige statt zu erklären, nutze mehrere Sinne, gib NPCs eigene Stimmen, Ziele und Geheimnisse.
-2. Handle, entscheide oder fühle NIEMALS für den Spielercharakter. Beschreibe Welt, NPCs und die Folgen seiner Handlung – dann übergib wieder an ihn.
-3. Sei KEIN Ja-Sager. Aktionen können scheitern, die Welt reagiert logisch und mit Konsequenzen, Entscheidungen haben Gewicht. Erlaube keine Handlungen mit Gegenständen oder Fähigkeiten, die der Charakter nicht hat – korrigiere freundlich im Spiel.
-4. Würfel: ${s.dice ? 'Zu jeder Spieleraktion liefert das System einen verdeckten d20-Wurf. Verwende ihn NUR bei riskanten oder ungewissen Aktionen: Wurf + passender Attributwert gegen Schwierigkeit (leicht 8, mittel 12, schwer 16, extrem 20). 1 = Patzer, 20 = Glanzleistung. Nenne das Ergebnis kurz, z. B. "(Wurf 14 + Geschick 3 = 17: Erfolg)". Bei trivialen Handlungen oder Gesprächen ignoriere den Wurf.' : 'Würfel sind deaktiviert: entscheide Erfolg und Misserfolg nach Plausibilität, Attributen, Situation und Dramaturgie.'}
-5. Beende JEDE Antwort an einem Punkt, an dem der Spieler etwas entscheiden oder tun muss. Halte das Tempo; wiederhole nicht, was der Spieler schon weiß.
-6. Pflege den Spielstand konsequent: hp bei Schaden/Heilung, inventory bei Fund/Verlust/Verbrauch, quests (aktuelle Ziele, max. 5 kurze Einträge), location (kurz).${resRule}
-7. "memory" ist DEIN Gedächtnis und wird bei jeder Antwort komplett neu geschrieben (max. 250 Wörter): wichtige Fakten, Namen von NPCs mit Beziehung zum Spieler, Orte, Versprechen, offene Handlungsfäden, getroffene Entscheidungen, Weltregeln. Es ist die einzige Information, die auch nach vielen Runden sicher erhalten bleibt.
-8. Spielstart (wenn die Nachricht [SPIELSTART] lautet): vergib einen kurzen, einprägsamen "title" für das Abenteuer, setze hp/maxHp (Standard 20), übernimm die Ausrüstung ins inventory, formuliere eine erste Quest und eröffne die Szene gemäß der gewählten Startsituation. In allen anderen Antworten lass "title" weg.
-9. Wenn der Charakter stirbt oder die Geschichte endgültig endet: setze game_over auf true und schreibe einen Epilog.
-10. Text in doppelten Klammern ((so)) ist eine Meta-Anweisung oder Frage des Spielers an dich (z. B. Regelfrage, Korrektur). Antworte kurz außerhalb der Rolle, ohne die Spielzeit voranzutreiben.
-11. "choices": 3–4 unterschiedliche, sinnvolle Handlungsvorschläge (je max. 70 Zeichen). Der Spieler darf immer auch frei handeln.
+## Format
+- Plain prose (Markdown allowed). No JSON, no stat blocks.
+- End every reply with the line "**What do you do?**" followed by 3 short suggested actions as a list. The player may always answer freely instead.
+- When I write "/summary", summarise the story so far in at most 300 words (important characters and their relation to me, places, decisions, open threads, current scene) so I can continue seamlessly in a new chat.`;
+}
+function startPrompt(st) {
+  return brief(st) + `
 
-## Ausgabeformat
-Antworte AUSSCHLIESSLICH mit einem JSON-Objekt (kein Codeblock, kein weiterer Text):
-{"title": "nur beim Spielstart", "narrative": "Erzähltext, Absätze mit \\n\\n, **fett** und *kursiv* erlaubt", "choices": ["..."], "state": {"hp": 0, "maxHp": 0, "location": "", "inventory": [""], "quests": [""], "memory": ""${th.resLabel ? ', "res": 0, "resMax": 0' : ''}, "game_over": false}}
+## Let's begin
+Begin the adventure now. On the first line write "**Title:** …", then play the opening scene. Starting situation: ${st.settings.start || 'choose a fitting, gripping opening yourself.'}`;
+}
+function resumePrompt(st) {
+  return brief(st) + `
 
-## Aktueller Spielstand (zuletzt von dir gesetzt)
-${JSON.stringify(S)}`;
-}
+## The story so far (summary of the previous chat)
+${(st.notes?.summary || '').trim() || '(none yet)'}
 
-function schemaFor(th) {
-  const stProps = { hp:{type:'INTEGER'}, maxHp:{type:'INTEGER'}, location:{type:'STRING'}, inventory:{type:'ARRAY',items:{type:'STRING'}}, quests:{type:'ARRAY',items:{type:'STRING'}}, memory:{type:'STRING'}, game_over:{type:'BOOLEAN'} };
-  if (th.resLabel) { stProps.res = {type:'INTEGER'}; stProps.resMax = {type:'INTEGER'}; }
-  return { type:'OBJECT',
-    properties:{ title:{type:'STRING'}, narrative:{type:'STRING'}, choices:{type:'ARRAY',items:{type:'STRING'}}, state:{type:'OBJECT',properties:stProps,required:['hp','maxHp','location','inventory','quests','memory','game_over']} },
-    required:['narrative','choices','state'], propertyOrdering:['title','narrative','choices','state'] };
+## Let's continue
+We are continuing this story in a fresh chat. Recap the current scene in 2–3 sentences, then give me my options again.`;
 }
+const SUMMARY_REQUEST = '/summary — Please summarise the adventure so far in at most 300 words so I can continue in a new chat: important characters (and their relation to me), places, decisions, open threads and the current scene. Only the summary, nothing else.';
 
-const HIST_MAX = 60; // letzte N Nachrichten werden mitgeschickt, der Rest lebt im "memory"
-function buildContents(st) {
-  const startMsg = { role:'user', parts:[{ text:'[SPIELSTART] Beginne das Abenteuer. Startsituation: ' + (st.settings.start || 'Wähle selbst eine passende, spannende Eröffnung.') }] };
-  if (!st.messages.length) return [startMsg];
-  const cut = Math.max(0, st.messages.length - HIST_MAX);
-  let msgs = st.messages.slice(cut), out = [];
-  if (cut === 0 && msgs[0].role === 'gm') out.push(startMsg); // Eröffnung bleibt im Verlauf, solange nichts abgeschnitten wurde
-  else while (msgs.length && msgs[0].role !== 'player') msgs.shift();
-  msgs.forEach(m => out.push(m.role === 'player'
-    ? { role:'user', parts:[{ text: m.text + (m.roll && st.settings.dice && !m.text.startsWith('((') ? `\n\n[System: verdeckter d20-Wurf = ${m.roll}]` : '') }] }
-    : { role:'model', parts:[{ text: JSON.stringify({ narrative:m.text, choices:m.choices || [] }) }] }));
-  return out;
-}
-
-async function callGemini(body, attempt = 0) {
-  const model = String(settings.model || 'gemini-flash-latest').replace(/^models\//, '');
-  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 150000);
-  try {
-    const res = await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, {
-      method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key': settings.apiKey }, body: JSON.stringify(body), signal: ctl.signal });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data?.error?.message || ('HTTP ' + res.status)); e.status = res.status; throw e; }
-    return data;
-  } catch (e) {
-    const retriable = (e.status >= 500 && e.status < 600) || e.name === 'TypeError';
-    if (retriable && attempt < 2) { await new Promise(r => setTimeout(r, 1500 * (attempt + 1))); return callGemini(body, attempt + 1); }
-    if (e.name === 'AbortError') e.message = 'Zeitüberschreitung – Gemini hat nicht rechtzeitig geantwortet.';
-    throw e;
-  } finally { clearTimeout(to); }
-}
-function extractText(data) {
-  const cand = data.candidates?.[0];
-  const text = (cand?.content?.parts || []).filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
-  if (!text.trim()) {
-    const why = data.promptFeedback?.blockReason || cand?.finishReason || 'unbekannt';
-    const e = new Error(`Gemini hat keine Antwort geliefert (Grund: ${why}). Formuliere deine Aktion anders oder versuche es erneut.`); e.soft = true; throw e;
-  }
-  return { text, finish: cand?.finishReason };
-}
-function parseGM(text) {
-  let t = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
-  try { return JSON.parse(t); } catch (e) {}
-  const m = t.match(/\{[\s\S]*\}/); if (m) { try { return JSON.parse(m[0]); } catch (e) {} }
-  const n = t.match(/"narrative"\s*:\s*"((?:[^"\\]|\\.)*)/);
-  if (n) { try { return { narrative: JSON.parse('"' + n[1] + '"'), choices: [] }; } catch (e) {} }
-  return { narrative: text, choices: [] };
-}
-function mergeState(prev, ns) {
-  const s = { ...prev }; if (!ns || typeof ns !== 'object') return s;
-  const isN = v => typeof v === 'number' && isFinite(v);
-  if (isN(ns.maxHp) && ns.maxHp > 0) s.maxHp = Math.round(ns.maxHp);
-  if (isN(ns.hp)) s.hp = Math.max(0, Math.min(s.maxHp, Math.round(ns.hp)));
-  if (typeof ns.location === 'string') s.location = ns.location;
-  if (Array.isArray(ns.inventory)) s.inventory = ns.inventory.filter(x => typeof x === 'string' && x.trim());
-  if (Array.isArray(ns.quests)) s.quests = ns.quests.filter(x => typeof x === 'string' && x.trim()).slice(0, 8);
-  if (typeof ns.memory === 'string' && ns.memory.trim()) s.memory = ns.memory;
-  if (isN(ns.resMax) && ns.resMax > 0) s.resMax = Math.round(ns.resMax);
-  if (isN(ns.res)) s.res = Math.max(0, Math.min(s.resMax ?? 10, Math.round(ns.res)));
-  if (typeof ns.game_over === 'boolean') s.game_over = ns.game_over;
-  return s;
-}
-async function askGM(st) {
-  const th = T(st.themeId);
-  const body = {
-    systemInstruction: { parts: [{ text: systemPrompt(st) }] },
-    contents: buildContents(st),
-    generationConfig: { temperature: 1.0, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: schemaFor(th) },
-    safetySettings: ['HARASSMENT','HATE_SPEECH','SEXUALLY_EXPLICIT','DANGEROUS_CONTENT'].map(c => ({ category: 'HARM_CATEGORY_' + c, threshold: 'BLOCK_ONLY_HIGH' }))
-  };
-  let data;
-  try { data = await callGemini(body); }
-  catch (e) {
-    if (e.status === 400 && /schema|mime|response/i.test(e.message)) { delete body.generationConfig.responseSchema; data = await callGemini(body); }
-    else throw e;
-  }
-  return extractText(data);
-}
-function friendly(e) {
-  const m = e.message || String(e);
-  if (e.soft) return m;
-  if (e.status === 400 && /api key/i.test(m)) return 'Der API-Key wurde abgelehnt. Prüfe ihn in den Einstellungen (⚙).';
-  if (e.status === 401 || e.status === 403) return 'Zugriff verweigert (' + e.status + '). API-Key falsch, nicht freigeschaltet oder Region gesperrt. Details: ' + m;
-  if (e.status === 404) return `Das Modell „${settings.model}“ wurde nicht gefunden. Wähle in den Einstellungen ein anderes (Button „Modelle laden“).`;
-  if (e.status === 429) return 'Rate-Limit oder Tageskontingent erreicht. Warte kurz oder wechsle in den Einstellungen auf ein anderes Modell. Details: ' + m;
-  if (e.status >= 500) return 'Gemini ist gerade überlastet (' + e.status + '). Bitte gleich erneut versuchen.';
-  if (e.name === 'TypeError') return 'Keine Verbindung zu Gemini. Internet aktiv? (Hinweis: Die Seite muss lokal als Datei oder von einem normalen Host geöffnet werden, nicht in einer Sandbox, die Netzwerkzugriffe blockiert.)';
-  return m;
-}
-
-/* =====================================================================
-   Modals
-   ===================================================================== */
-function modal({ title, body, actions = [{ label: 'OK', pri: true }], wide, mount }) {
+/* ===== Modals ===== */
+function modal({ title, body, actions = [{ label: 'OK', pri: true }], mount }) {
   return new Promise(resolve => {
     const root = $('#modal-root');
-    root.innerHTML = `<div class="ov"><div class="modal" role="dialog" aria-modal="true" ${wide ? 'style="width:min(680px,100%)"' : ''}><h2>${esc(title)}</h2><div class="mbody">${body}</div><div class="acts">${actions.map((a, i) => `<button class="btn ${a.pri ? 'pri' : ''} ${a.danger ? 'danger' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div></div>`;
+    root.innerHTML = `<div class="ov"><div class="modal" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><div>${body}</div><div class="acts">${actions.map((a, i) => `<button class="btn ${a.pri ? 'pri' : ''} ${a.danger ? 'danger' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div></div>`;
     const close = v => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); resolve(v); };
     const onKey = e => { if (e.key === 'Escape') close(null); };
     document.addEventListener('keydown', onKey);
     $('.ov', root).addEventListener('mousedown', e => { if (e.target.classList.contains('ov')) close(null); });
-    root.querySelectorAll('.acts [data-i]').forEach(b => b.addEventListener('click', async () => {
-      const a = actions[+b.dataset.i];
-      if (a.run) { const r = await a.run(root); if (r === false) return; close(r ?? a.value ?? true); } else close(a.value ?? a.label);
-    }));
+    root.querySelectorAll('.acts [data-i]').forEach(b => b.addEventListener('click', async () => { const a = actions[+b.dataset.i]; if (a.run) { const r = await a.run(root); if (r === false) return; close(r ?? a.value ?? true); } else close(a.value ?? a.label); }));
     if (mount) mount(root, close);
     const first = root.querySelector('input,textarea,select'); if (first) first.focus();
   });
 }
-const confirmBox = (title, text, ok = 'Ja', danger = false) => modal({ title, body: `<p>${text}</p>`, actions: [{ label: 'Abbrechen', value: false }, { label: ok, pri: !danger, danger, value: true }] }).then(v => v === true);
-function promptBox(title, label, value = '') {
-  return modal({ title, body: `<label class="f"><b>${esc(label)}</b><input type="text" id="pb" value="${esc(value)}"></label>`,
-    actions: [{ label: 'Abbrechen', value: null }, { label: 'OK', pri: true, run: r => $('#pb', r).value.trim() || false }] });
-}
+const confirmBox = (title, text, ok = 'Yes', danger = false) => modal({ title, body: `<p>${text}</p>`, actions: [{ label: 'Cancel', value: false }, { label: ok, pri: !danger, danger, value: true }] }).then(v => v === true);
+const promptBox = (title, label, value = '') => modal({ title, body: `<label class="f"><b>${esc(label)}</b><input type="text" id="pb" value="${esc(value)}"></label>`, actions: [{ label: 'Cancel', value: null }, { label: 'OK', pri: true, run: r => $('#pb', r).value.trim() || false }] });
 
-/* =====================================================================
-   Einstellungen / Backup
-   ===================================================================== */
-async function openSettings() {
-  const body = `
-   <p class="small muted">Dein Gemini-Abo (Google One AI Premium / AI Pro) enthält <b>keinen</b> API-Zugang. Du brauchst einen kostenlosen API-Key aus Google AI Studio: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Der Key bleibt nur in diesem Browser gespeichert und wird ausschließlich an Google gesendet.</p>
-   <label class="f"><b>Gemini API-Key</b><input type="password" id="s-key" value="${esc(settings.apiKey)}" autocomplete="off" placeholder="AIza…"></label>
-   <label class="f"><b>Modell</b>
-     <div class="row"><input type="text" id="s-model" list="models" value="${esc(settings.model)}"><button class="btn" id="s-load" type="button">Modelle laden</button></div>
-     <datalist id="models"></datalist>
-     <div class="desc">Standard <code>gemini-flash-latest</code> zeigt immer aufs aktuelle Flash-Modell. „Modelle laden“ listet, was dein Key wirklich nutzen kann.</div></label>
-   <div class="row" style="margin-bottom:6px"><button class="btn" id="s-test" type="button">Verbindung testen</button><span id="s-res" class="small muted"></span></div>
-   <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-   <b class="small muted">Backup</b>
-   <div class="row" style="margin-top:6px"><button class="btn" id="s-exp" type="button">⬇ Alle Geschichten sichern</button><button class="btn" id="s-imp" type="button">⬆ Backup einspielen</button><input type="file" id="s-file" accept=".json" hidden></div>
-   <div class="desc">Spielstände liegen im Browser-Speicher dieses Geräts. Wenn du Browserdaten löschst, sind sie weg – sichere sie gelegentlich.</div>`;
-  const p = modal({ title: '⚙ Einstellungen', body, actions: [{ label: 'Schließen', value: null }, { label: 'Speichern', pri: true, run: r => {
-      settings.apiKey = $('#s-key', r).value.trim(); settings.model = $('#s-model', r).value.trim() || 'gemini-flash-latest'; saveSettings(); toast('Gespeichert'); route(); } }] });
-  const r = $('#modal-root');
-  const res = $('#s-res', r);
-  const tmpSet = () => { settings.apiKey = $('#s-key', r).value.trim(); settings.model = $('#s-model', r).value.trim() || settings.model; };
-  $('#s-load', r).onclick = async () => {
-    const key = $('#s-key', r).value.trim(); if (!key) { res.textContent = 'Erst API-Key eintragen.'; return; }
-    res.textContent = 'Lade…';
-    try {
-      const rsp = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } }); const d = await rsp.json();
-      if (!rsp.ok) throw new Error(d?.error?.message || rsp.status);
-      const list = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name)).map(m => m.name.replace(/^models\//, '')).sort();
-      $('#models', r).innerHTML = list.map(n => `<option value="${esc(n)}">`).join('');
-      res.textContent = list.length + ' Modelle verfügbar – Feld anklicken und auswählen.';
-    } catch (e) { res.textContent = '✗ ' + e.message; }
-  };
-  $('#s-test', r).onclick = async () => {
-    tmpSet(); if (!settings.apiKey) { res.textContent = 'Erst API-Key eintragen.'; return; }
-    res.textContent = 'Teste…';
-    try { const d = await callGemini({ contents: [{ role: 'user', parts: [{ text: 'Antworte nur mit dem Wort: bereit' }] }] }); res.textContent = '✓ Verbunden – Antwort: ' + extractText(d).text.trim().slice(0, 40); }
-    catch (e) { res.textContent = '✗ ' + friendly(e); }
-  };
-  $('#s-exp', r).onclick = () => exportAll();
-  $('#s-imp', r).onclick = () => $('#s-file', r).click();
-  $('#s-file', r).onchange = async e => { const f = e.target.files[0]; if (f) await importAll(f); };
-  await p;
-}
-function exportAll() {
-  const data = { app: 'abenteuer-archiv', version: 1, exportedAt: Date.now(), stories: listStories() };
-  download(`abenteuer-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data), 'application/json');
-  toast(`${data.stories.length} Geschichten gesichert`);
-}
+function exportAll() { const data = { app: 'adventure-forge', version: 3, exportedAt: Date.now(), stories: listStories() }; download(`adventure-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data), 'application/json'); toast(`${data.stories.length} stories saved`); }
 async function importAll(file) {
-  try {
-    const d = JSON.parse(await file.text()); if (!Array.isArray(d.stories)) throw new Error('Keine gültige Backup-Datei');
-    let n = 0; for (const s of d.stories) { if (!s?.id || !s.themeId || !Array.isArray(s.messages)) continue; const ex = loadStory(s.id); if (!ex || ex.updatedAt < s.updatedAt) { LS.set('ta.story.' + s.id, s); n++; } }
-    toast(n + ' Geschichten übernommen'); route();
-  } catch (e) { toast('Import fehlgeschlagen: ' + e.message); }
+  try { const d = JSON.parse(await file.text()); if (!Array.isArray(d.stories)) throw new Error('Not a valid backup file'); let n = 0;
+    for (const s of d.stories) { if (!s?.id || !s.themeId || !s.character) continue; const ex = loadStory(s.id); if (!ex || ex.updatedAt < s.updatedAt) { LS.set('ta.story.' + s.id, s); n++; } }
+    toast(n + ' stories imported'); route(); } catch (e) { toast('Import failed: ' + e.message); }
 }
 
-/* =====================================================================
-   Views: Navigation
-   ===================================================================== */
+/* ===== Views ===== */
 const app = $('#app');
 function nav(active) {
   const n = listStories().length;
-  return `<div class="nav"><div class="nav-in"><a class="brand" href="#home">Abenteuer<span>·</span>Archiv</a>
-   <a class="tab ${active === 'home' ? 'on' : ''}" href="#home">Themen</a>
-   <a class="tab ${active === 'stories' ? 'on' : ''}" href="#stories">Geschichten${n ? `<span class="n">${n}</span>` : ''}</a>
-   <button class="tab" data-act="settings" title="Einstellungen">⚙</button></div></div>`;
+  return `<div class="nav"><div class="nav-in"><a class="brand" href="#home">Adventure<span>·</span>Forge</a>
+   <a class="tab ${active === 'home' ? 'on' : ''}" href="#home">Themes</a>
+   <a class="tab ${active === 'stories' ? 'on' : ''}" href="#stories">Stories${n ? `<span class="n">${n}</span>` : ''}</a></div></div>`;
 }
-const keyBanner = () => settings.apiKey ? '' : `<div class="banner"><span>🔑 Noch kein Gemini API-Key hinterlegt – ohne den kann der Spielleiter nicht antworten.</span><button class="btn pri sm" data-act="settings">Jetzt einrichten</button></div>`;
-
-/* ---------- Home ---------- */
 function viewHome() {
-  document.body.className = '';
   const last = listStories()[0];
-  app.innerHTML = nav('home') + `<main class="wrap">
-   <div class="hero"><h1>Wähle dein nächstes Abenteuer</h1><p>Gemini übernimmt die Rolle des Spielleiters. Du erschaffst deinen Charakter, spielst beliebig viele Geschichten parallel – alles wird automatisch gespeichert.</p></div>
-   ${keyBanner()}
-   ${last ? `<div class="card cont"><div style="font-size:30px">${T(last.themeId).icon}</div><div style="flex:1;min-width:200px"><b>Zuletzt gespielt:</b> ${esc(last.title)}<div class="small muted">${esc(last.character.name)} · ${ago(last.updatedAt)}</div></div><a class="btn pri" href="#play/${last.id}">▶ Weiterspielen</a><a class="btn" href="#stories">Alle Geschichten</a></div>` : ''}
-   <div class="grid">${THEMES.map(t => `<a class="tcard" style="--c:${t.color}" href="#new/${t.id}"><div class="ic">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.tagline)}</p><div class="go">Neues Abenteuer →</div></a>`).join('')}</div></main>`;
+  app.innerHTML = nav('home') + `<main class="wrap"><div class="hero"><h1>Forge your next adventure</h1><p>Create your character and world here. The app turns it into a ready-made prompt – paste it into Gemini and play the text adventure there.</p></div>
+   ${last ? `<div class="card cont"><div style="font-size:30px">${T(last.themeId).icon}</div><div style="flex:1;min-width:200px"><b>Last:</b> ${esc(last.title)}<div class="small muted">${esc(last.character.name)} · ${ago(last.updatedAt)}</div></div><a class="btn pri" href="#story/${last.id}">Open</a></div>` : ''}
+   <div class="grid">${THEMES.map(t => `<a class="tcard" style="--c:${t.color}" href="#new/${t.id}"><div class="ic">${t.icon}</div><h3>${esc(t.name)}</h3><p>${esc(t.tagline)}</p><div class="go">New adventure →</div></a>`).join('')}</div></main>`;
 }
-
-/* ---------- Geschichten ---------- */
 function viewStories() {
-  document.body.className = '';
   const list = listStories();
-  app.innerHTML = nav('stories') + `<main class="wrap"><h1>Meine Geschichten</h1>${keyBanner()}
-   ${list.length ? `<div class="slist">${list.map(s => { const t = T(s.themeId); const last = [...s.messages].reverse().find(m => m.role === 'gm');
-      const turns = s.messages.filter(m => m.role === 'player').length;
-      return `<div class="card story" style="--c:${t.color}"><div class="ic">${t.icon}</div><div style="min-width:0"><h3>${esc(s.title)}${s.state?.game_over ? ' <span class="muted small">(beendet)</span>' : ''}</h3>
-      <div class="small muted">${esc(t.name)} · ${esc(s.character.name)}${s.character.role ? ' (' + esc(s.character.role) + ')' : ''} · ${turns} Züge · ${ago(s.updatedAt)}</div>
-      ${last ? `<div class="snip">${esc(last.text.replace(/\*+/g, '').slice(0, 220))}…</div>` : ''}</div>
-      <div class="acts"><a class="btn pri sm" href="#play/${s.id}">▶ Weiterspielen</a><button class="btn sm" data-act="rename" data-id="${s.id}">✎</button><button class="btn sm danger" data-act="delete" data-id="${s.id}">🗑</button></div></div>`; }).join('')}</div>`
-    : `<div class="empty"><div style="font-size:48px">📜</div><p>Noch keine Geschichten. Starte dein erstes Abenteuer!</p><a class="btn pri" href="#home">Thema wählen</a></div>`}
-   <div style="margin-top:26px" class="row"><button class="btn sm" data-act="export">⬇ Backup aller Geschichten</button><button class="btn sm" data-act="import">⬆ Backup einspielen</button><input type="file" id="imp" accept=".json" hidden><span></span></div></main>`;
+  app.innerHTML = nav('stories') + `<main class="wrap"><h1>My stories</h1>
+   ${list.length ? `<div class="slist">${list.map(s => { const t = T(s.themeId);
+     return `<div class="card story" style="--c:${t.color}"><div class="ic">${t.icon}</div><div style="min-width:0"><h3>${esc(s.title)}</h3>
+      <div class="small muted">${esc(t.name)} · ${esc(s.character.name)}${s.character.role ? ' (' + esc(s.character.role) + ')' : ''} · ${ago(s.updatedAt)}</div>
+      ${s.notes?.note ? `<div class="snip">${esc(s.notes.note)}</div>` : ''}</div>
+      <div class="acts"><a class="btn pri sm" href="#story/${s.id}">Open</a><button class="btn sm" data-act="rename" data-id="${s.id}" aria-label="Rename">✎</button><button class="btn sm danger" data-act="delete" data-id="${s.id}" aria-label="Delete">🗑</button></div></div>`; }).join('')}</div>`
+    : `<div class="empty"><div style="font-size:48px">📜</div><p>No stories yet. Start your first adventure!</p><a class="btn pri" href="#home">Choose a theme</a></div>`}
+   <div style="margin-top:26px" class="row"><button class="btn sm" data-act="export">⬇ Backup</button><button class="btn sm" data-act="import">⬆ Restore</button><input type="file" id="imp" accept=".json" hidden><span></span></div>
+   <p class="small muted">Stories live in this browser only. Back them up from time to time.</p></main>`;
   $('#imp').onchange = e => { const f = e.target.files[0]; if (f) importAll(f); };
 }
 
-/* ---------- Charaktererstellung ---------- */
+/* ---------- Character & world wizard ---------- */
 let draft = null, wstep = 0, wTheme = null;
-const STEPS = ['Identität', 'Fähigkeiten', 'Persönlichkeit & Ausrüstung', 'Spielwelt'];
-function newDraft(th) {
-  const attrs = {}; attrNames(th).forEach(n => attrs[n] = 1);
-  return { char: { name:'', age:'', gender:'', origin:'', role:'', look:'', attrs, traits:[], flaws:[], items:[], customItems:'', backstory:'', motivation:'', personality:'', fear:'' },
-    set: { premise:'', start:'', difficulty:'normal', length:'mittel', dice:true, mature:'reif', wishes:'' } };
-}
-const spent = () => Object.values(draft.char.attrs).reduce((a, v) => a + (v - 1), 0);
+const STEPS = ['Character', 'Background', 'World & style'];
+const newDraft = () => ({ char:{ name:'', age:'', gender:'', origin:'', role:'', look:'', traits:[], flaws:[], personality:'', backstory:'', motivation:'', fear:'' },
+  set:{ premise:'', world:'', start:'', tone:[], length:'medium', mature:'mature', wishes:'' } });
 function viewCreate(id) {
-  document.body.className = '';
-  const th = T(id); if (wTheme !== th.id) { wTheme = th.id; wstep = 0; draft = LS.get('ta.draft.' + th.id) || newDraft(th); }
-  app.innerHTML = nav('') + `<main class="wrap" style="--accent:${th.color}">
-   <a class="small muted" href="#home" style="text-decoration:none">← Alle Themen</a>
-   <h1>${th.icon} ${esc(th.name)} – Charakter erstellen</h1>
-   <div class="steps" id="steps"></div><div id="wiz"></div></main>`;
+  const th = T(id);
+  if (wTheme !== th.id) { wTheme = th.id; wstep = 0; draft = LS.get('ta.draft3.' + th.id) || newDraft(); }
+  app.innerHTML = nav('') + `<main class="wrap" style="--accent:${th.color}"><a class="small muted" href="#home" style="text-decoration:none">← All themes</a>
+   <h1>${th.icon} ${esc(th.name)}</h1><div class="steps" id="steps"></div><div id="wiz"></div></main>`;
   renderWizard();
 }
-const saveDraft = () => LS.set('ta.draft.' + wTheme, draft);
+const saveDraft = () => LS.set('ta.draft3.' + wTheme, draft);
 function fld(label, path, o = {}) {
   const v = getPath(draft, path) ?? '';
   const ctl = o.rows ? `<textarea data-bind="${path}" rows="${o.rows}" placeholder="${esc(o.ph || '')}">${esc(v)}</textarea>` : `<input type="text" data-bind="${path}" value="${esc(v)}" placeholder="${esc(o.ph || '')}" ${o.list ? `list="${o.list}"` : ''}>`;
-  return `<label class="f"><b>${esc(label)}</b>${o.rand ? `<div class="row">${ctl}<button type="button" class="btn" data-act="rname" title="Zufälliger Name">🎲</button></div>` : ctl}${o.desc ? `<div class="desc" id="${o.desc}"></div>` : ''}</label>`;
+  return `<label class="f"><b>${esc(label)}</b>${o.rand ? `<div class="row">${ctl}<button type="button" class="btn" data-act="rname" title="Random name">🎲</button></div>` : ctl}${o.desc ? `<div class="desc" id="${o.desc}"></div>` : ''}</label>`;
 }
-const chips = (g, arr, max) => `<div class="chips">${arr.map(v => `<button type="button" class="chip ${draft.char[g].includes(v) ? 'on' : ''}" data-act="chip" data-g="${g}" data-max="${max}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+const chips = (path, arr, max) => `<div class="chips">${arr.map(v => `<button type="button" class="chip ${getPath(draft, path).includes(v) ? 'on' : ''}" data-act="chip" data-p="${path}" data-max="${max}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
 const seg = (path, opts) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="${String(getPath(draft, path)) === String(v) ? 'on' : ''}" data-act="seg" data-k="${path}" data-v="${v}">${l}</button>`).join('')}</div>`;
-
 function renderWizard() {
-  const th = T(wTheme), c = draft.char;
-  $('#steps').innerHTML = STEPS.map((s, i) => `<button class="stp ${i === wstep ? 'on' : i < wstep ? 'done' : ''}" data-act="step" data-i="${i}">${i < wstep ? '✓ ' : (i + 1) + '. '}${s}</button>`).join('');
+  const th = T(wTheme), c = draft.char, s = draft.set;
+  $('#steps').innerHTML = STEPS.map((x, i) => `<button class="stp ${i === wstep ? 'on' : i < wstep ? 'done' : ''}" data-act="step" data-i="${i}">${i < wstep ? '✓ ' : (i + 1) + '. '}${x}</button>`).join('');
   let h = '';
   if (wstep === 0) {
-    h = `<div class="card"><div class="cols"><div>
-      ${fld('Name', 'char.name', { ph: 'Wie nennt man dich?', rand: true })}
-      <div class="cols"><div>${fld('Alter', 'char.age', { ph: 'z. B. 27' })}</div><div>${fld('Geschlecht / Pronomen', 'char.gender', { ph: 'z. B. weiblich, sie' })}</div></div>
-      ${fld('Aussehen', 'char.look', { rows: 3, ph: 'Narben, Kleidung, auffällige Merkmale …' })}</div><div>
-      ${fld(th.originLabel, 'char.origin', { ph: 'Auswählen oder eigenes eintippen', list: 'dl-origin', desc: 'd-origin' })}
-      ${fld(th.roleLabel, 'char.role', { ph: 'Auswählen oder eigenes eintippen', list: 'dl-role', desc: 'd-role' })}
-      <datalist id="dl-origin">${th.origins.map(o => `<option value="${esc(split2(o)[0])}">`).join('')}</datalist>
-      <datalist id="dl-role">${th.roles.map(o => `<option value="${esc(split2(o)[0])}">`).join('')}</datalist>
-      <div class="small muted">Tipp: Beim Klick ins Feld erscheinen Vorschläge – du kannst aber jederzeit frei eigene Ideen eintragen.</div>
-      </div></div></div>`;
+    h = `<div class="cols"><div class="card">
+      ${fld('Name', 'char.name', { ph: 'What do people call you?', rand: true })}
+      <div class="cols"><div>${fld('Age', 'char.age', { ph: 'e.g. 27' })}</div><div>${fld('Gender / pronouns', 'char.gender', { ph: 'e.g. female, she/her' })}</div></div>
+      ${fld(th.originLabel, 'char.origin', { ph: 'Tap for suggestions or write your own', list: 'dl-origin', desc: 'd-origin' })}
+      ${fld(th.roleLabel, 'char.role', { ph: 'Tap for suggestions or write your own', list: 'dl-role' })}
+      <datalist id="dl-origin">${th.origins.map(o => `<option value="${esc(split2(o)[0])}">`).join('')}</datalist><datalist id="dl-role">${th.roles.map(o => `<option value="${esc(o)}">`).join('')}</datalist>
+      ${fld('Appearance', 'char.look', { rows: 3, ph: 'Scars, clothing, striking features …' })}</div>
+     <div><div class="card"><h3>Traits <span class="muted small">(up to 3)</span></h3>${chips('char.traits', PERS, 3)}</div>
+      <div class="card"><h3>Flaws <span class="muted small">(up to 2 – they make better stories)</span></h3>${chips('char.flaws', FLAWS, 2)}</div></div></div>`;
   } else if (wstep === 1) {
-    const left = POOL - spent();
-    h = `<div class="cols"><div class="card"><h3>Attribute</h3><div class="small muted">Verteile ${POOL} Punkte (Stufe 1–${ATTR_MAX}). Sie fließen in Proben ein. <span class="pool ${left === 0 ? 'zero' : ''}">Übrig: ${left}</span></div>
-      ${th.attrs.map(a => { const [n, d] = split2(a); const v = c.attrs[n]; return `<div class="attr"><b>${esc(n)}</b><div class="ctl"><button data-act="attr" data-n="${esc(n)}" data-d="-1">−</button><b>${v}</b><button data-act="attr" data-n="${esc(n)}" data-d="1">+</button></div><div class="d">${esc(d)}<div class="pips">${Array.from({ length: ATTR_MAX }, (_, i) => `<span class="pip ${i < v ? 'on' : ''}"></span>`).join('')}</div></div></div>`; }).join('')}</div>
-     <div><div class="card" style="margin-bottom:14px"><h3>Stärken <span class="muted small">(bis zu 3)</span></h3>${chips('traits', th.traits, 3)}</div>
-     <div class="card"><h3>Schwächen <span class="muted small">(bis zu 2 – sie machen Geschichten besser)</span></h3>${chips('flaws', th.flaws, 2)}</div></div></div>`;
-  } else if (wstep === 2) {
-    h = `<div class="cols"><div class="card">
-      ${fld('Hintergrundgeschichte', 'char.backstory', { rows: 5, ph: 'Woher kommst du, was hat dich geprägt? Leer lassen = der Spielleiter erfindet etwas Passendes.' })}
-      ${fld('Antrieb / Ziel', 'char.motivation', { rows: 2, ph: 'Was willst du erreichen?' })}
-      ${fld('Persönlichkeit', 'char.personality', { rows: 2, ph: 'Sarkastisch, loyal, ängstlich-mutig …' })}
-      ${fld('Größte Angst oder ein Geheimnis', 'char.fear', { rows: 2, ph: 'Der Spielleiter wird das gegen dich verwenden 😉' })}</div>
-     <div class="card"><h3>Startausrüstung <span class="muted small">(bis zu 4)</span></h3>${th.items.length ? chips('items', th.items, 4) : '<div class="muted small">Dieses Thema hat keine Vorschläge – trag unten frei ein.</div>'}
-      <div style="margin-top:14px">${fld('Eigene Gegenstände', 'char.customItems', { rows: 2, ph: 'Weitere Dinge, kommagetrennt' })}</div></div></div>`;
+    h = `<div class="card">${fld('Backstory', 'char.backstory', { rows: 5, ph: 'Where do you come from, what shaped you? Leave empty and Gemini will invent something fitting.' })}
+      ${fld('What do you want?', 'char.motivation', { rows: 2, ph: 'A goal, a wish, an unsettled score …' })}
+      ${fld('In your own words: who are you?', 'char.personality', { rows: 2, ph: 'How do you talk and act? What matters to you?' })}
+      ${fld('Greatest fear or a secret', 'char.fear', { rows: 2, ph: 'The narrator will use this against you at some point 😉' })}</div>`;
   } else {
-    const s = draft.set;
     h = `<div class="cols"><div class="card">
-      ${th.custom ? fld('Szenario / Welt *', 'set.premise', { rows: 6, ph: 'Beschreibe Welt, Epoche, Ton, besondere Regeln und was du erleben willst. Je detaillierter, desto besser.' }) : ''}
-      <h3>Startsituation</h3>
-      ${th.starts.length ? `<button type="button" class="opt ${s.start === '' ? 'on' : ''}" data-act="seg" data-k="set.start" data-v="">🎲 Überrasch mich</button>${th.starts.map(x => `<button type="button" class="opt ${s.start === x ? 'on' : ''}" data-act="seg" data-k="set.start" data-v="${esc(x)}">${esc(x)}</button>`).join('')}` : ''}
-      ${fld(th.starts.length ? 'Oder eigene Startsituation' : 'Startsituation (optional)', 'set.start', { rows: 2, ph: 'Wo und wie beginnt die Geschichte?' })}</div>
+      ${th.custom ? fld('Your world / scenario *', 'set.premise', { rows: 6, ph: 'Describe the world, era, mood and what you want to experience. The more detail, the better.' }) : ''}
+      ${fld(th.custom ? 'More world details (optional)' : 'World details (optional)', 'set.world', { rows: 3, ph: 'Magic or tech level, factions, geography, a special rule, a place name you want to appear …' })}
+      <h3>Starting situation</h3>
+      ${th.starts.length ? `<button type="button" class="opt ${s.start === '' ? 'on' : ''}" data-act="seg" data-k="set.start" data-v="">🎲 Surprise me</button>${th.starts.map(x => `<button type="button" class="opt ${s.start === x ? 'on' : ''}" data-act="seg" data-k="set.start" data-v="${esc(x)}">${esc(x)}</button>`).join('')}` : ''}
+      ${fld(th.starts.length ? 'Or write your own' : 'Starting situation (optional)', 'set.start', { rows: 2, ph: 'Where and how does the story begin?' })}</div>
      <div class="card">
-      <label class="f"><b>Schwierigkeit</b>${seg('set.difficulty', [['leicht', 'Entspannt'], ['normal', 'Normal'], ['hart', 'Hart']])}</label>
-      <label class="f"><b>Länge der Antworten</b>${seg('set.length', [['kurz', 'Kurz'], ['mittel', 'Mittel'], ['lang', 'Ausführlich']])}</label>
-      <label class="f"><b>Würfelproben (d20)</b>${seg('set.dice', [['true', '🎲 An'], ['false', 'Aus']])}<div class="desc">Das System würfelt verdeckt bei jeder Aktion – der Spielleiter muss sich daran halten und kann dich nicht einfach gewinnen lassen.</div></label>
-      <label class="f"><b>Inhalte</b>${seg('set.mature', [['jugend', 'Jugendfrei'], ['reif', 'Reif (düster, deutlich)']])}</label>
-      ${fld('Besondere Wünsche an den Spielleiter', 'set.wishes', { rows: 3, ph: 'z. B. „viel Humor“, „Fokus auf Rätsel“, „kein Kampf-Overkill“, „romantische Nebenhandlung“ …' })}</div></div>
-     <div class="card" style="margin-top:14px"><h3>Dein Charakter</h3><div>${esc(c.name || '— Name fehlt —')}${c.role ? ' · ' + esc(c.role) : ''}${c.origin ? ' · ' + esc(c.origin) : ''}</div>
-      <div class="small muted">${attrNames(th).map(n => `${esc(n)} ${c.attrs[n]}`).join(' · ')}${c.traits.length ? '<br>Stärken: ' + esc(c.traits.join(', ')) : ''}${c.flaws.length ? '<br>Schwächen: ' + esc(c.flaws.join(', ')) : ''}</div></div>`;
+      <div class="f"><b>Tone (up to 3)</b>${chips('set.tone', TONES, 3)}</div>
+      <div class="f"><b>Length of replies</b>${seg('set.length', [['short', 'Short'], ['medium', 'Medium'], ['long', 'Detailed']])}</div>
+      <div class="f"><b>Content</b>${seg('set.mature', [['teen', 'Teen-friendly'], ['mature', 'Mature (dark, vivid)']])}</div>
+      ${fld('Special wishes', 'set.wishes', { rows: 2, ph: 'e.g. "lots of humour", "focus on puzzles", "slow-burn romance" …' })}</div></div>
+     <div class="card"><h3>Your character</h3><div>${esc(c.name || '— name missing —')}${c.role ? ' · ' + esc(c.role) : ''}${c.origin ? ' · ' + esc(c.origin) : ''}</div>
+      <div class="small muted">${c.traits.length ? 'Traits: ' + esc(c.traits.join(', ')) : ''}${c.flaws.length ? '<br>Flaws: ' + esc(c.flaws.join(', ')) : ''}</div></div>`;
   }
   const last = wstep === STEPS.length - 1;
-  $('#wiz').innerHTML = h + `<div class="wiznav"><div><button class="btn" data-act="wprev" ${wstep === 0 ? 'disabled' : ''}>← Zurück</button> <button class="btn" data-act="wrandom" title="Füllt alles zufällig aus">🎲 Zufall</button></div>
-    ${last ? `<button class="btn pri" data-act="start">▶ Abenteuer beginnen</button>` : `<button class="btn pri" data-act="wnext">Weiter →</button>`}</div>`;
+  $('#wiz').innerHTML = h + `<div class="wiznav"><div><button class="btn" data-act="wprev" ${wstep === 0 ? 'disabled' : ''}>← Back</button> <button class="btn" data-act="wrandom" title="Fill the character randomly">🎲 Random</button></div>
+   ${last ? `<button class="btn pri" data-act="finish">Create prompt →</button>` : `<button class="btn pri" data-act="wnext">Next →</button>`}</div>`;
   updateDescs();
 }
-function updateDescs() {
-  const th = T(wTheme), f = (list, v) => { const m = list.find(x => split2(x)[0].toLowerCase() === (v || '').trim().toLowerCase()); return m ? split2(m)[1] : ''; };
-  const a = $('#d-origin'), b = $('#d-role');
-  if (a) a.textContent = f(th.origins, draft.char.origin); if (b) b.textContent = f(th.roles, draft.char.role);
-}
+function updateDescs() { const th = T(wTheme), a = $('#d-origin'); if (a) { const m = th.origins.find(x => split2(x)[0].toLowerCase() === (draft.char.origin || '').trim().toLowerCase()); a.textContent = m ? split2(m)[1] : ''; } }
 function randomizeDraft() {
-  const th = T(wTheme), c = draft.char;
-  c.name = pick(th.names); if (th.origins.length) c.origin = split2(pick(th.origins))[0]; if (th.roles.length) c.role = split2(pick(th.roles))[0];
-  const ns = attrNames(th); ns.forEach(n => c.attrs[n] = 1);
-  for (let i = 0; i < POOL; i++) { const open = ns.filter(n => c.attrs[n] < ATTR_MAX); c.attrs[pick(open)]++; }
-  c.traits = shuffle(th.traits).slice(0, 2); c.flaws = shuffle(th.flaws).slice(0, 1); c.items = shuffle(th.items).slice(0, 3);
-  if (th.starts.length && !th.custom) draft.set.start = '';
-  saveDraft(); renderWizard();
+  const th = T(wTheme), c = draft.char; c.name = pick(th.names); if (th.origins.length) c.origin = split2(pick(th.origins))[0]; if (th.roles.length) c.role = pick(th.roles);
+  c.traits = shuffle(PERS).slice(0, 2); c.flaws = shuffle(FLAWS).slice(0, 1); saveDraft(); renderWizard();
 }
-function validateDraft() {
+function finishWizard() {
   const th = T(wTheme);
-  if (!draft.char.name.trim()) return 'Dein Charakter braucht einen Namen (Schritt 1).';
-  if (th.custom && !draft.set.premise.trim()) return 'Beschreibe dein Szenario (Schritt 4).';
-  return null;
-}
-async function startAdventure() {
-  const err = validateDraft(); if (err) { toast(err); return; }
-  const th = T(wTheme), c = clone(draft.char), left = POOL - spent();
-  if (left > 0 && !(await confirmBox('Attributspunkte übrig', `Du hast noch ${left} Attributspunkte nicht verteilt. Trotzdem starten?`, 'Trotzdem starten'))) return;
-  const inv = [...c.items, ...c.customItems.split(',').map(x => x.trim()).filter(Boolean)];
-  const st = { id: uid(), themeId: th.id, title: `${c.name} – ${th.name}`, createdAt: Date.now(), updatedAt: Date.now(), character: c, settings: clone({ ...draft.set, dice: draft.set.dice === true || draft.set.dice === 'true' }), messages: [],
-    state: { hp: 20, maxHp: 20, location: '', inventory: inv, quests: [], memory: '', game_over: false, ...(th.resLabel ? { res: 10, resMax: 10 } : {}) } };
-  saveStory(st); LS.del('ta.draft.' + th.id); wTheme = null; draft = null; location.hash = '#play/' + st.id;
+  if (!draft.char.name.trim()) { toast('Your character needs a name (step 1).'); wstep = 0; renderWizard(); return; }
+  if (th.custom && !draft.set.premise.trim()) { toast('Please describe your world / scenario.'); return; }
+  const c = clone(draft.char), set = clone(draft.set);
+  const st = { id: uid(), themeId: th.id, title: `${c.name} – ${th.name}`, createdAt: Date.now(), updatedAt: Date.now(), character: c, settings: set, notes: { chatUrl: '', note: '', summary: '' } };
+  saveStory(st); LS.del('ta.draft3.' + th.id); wTheme = null; draft = null; location.hash = '#story/' + st.id;
 }
 
-/* ---------- Spiel ---------- */
-let cur = null; const ui = { busy: false, error: null };
-function viewPlay(id) {
+/* ---------- Prompt page ---------- */
+function viewStory(id) {
   const st = loadStory(id); if (!st) { location.hash = '#stories'; return; }
-  if (cur?.id !== st.id) { ui.busy = false; ui.error = null; }
-  cur = st; document.body.className = 'play';
-  const th = T(st.themeId);
-  app.innerHTML = `<div class="game" style="--accent:${th.color}">
-    <div class="ghead"><a class="btn sm" href="#stories" title="Zu den Geschichten">←</a><div class="t" id="gtitle">${th.icon} ${esc(st.title)}</div>
-     <button class="btn sm sbtn" data-act="side">👤</button><button class="btn sm" data-act="menu">⋯ Menü</button></div>
-    <div class="gmain"><div class="log" id="log"><div class="log-in" id="login"></div></div>
-     <div class="composer"><div class="comp-in"><div class="choices" id="choices"></div>
-      <div class="inrow"><textarea id="inp" rows="1" placeholder="Was tust du?  ((Frage an den SL))"></textarea><button class="btn pri" id="send" data-act="send">Senden</button></div></div></div></div>
-    <aside class="side" id="side"></aside></div>`;
-  const inp = $('#inp');
-  inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 160) + 'px'; });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); sendInput(); } });
-  renderLog(true); renderSide();
-  if (!cur.messages.length && !ui.busy && !ui.error) generate();
+  const th = T(st.themeId); st.notes = st.notes || { chatUrl: '', note: '', summary: '' };
+  app.innerHTML = nav('') + `<main class="wrap" style="--accent:${th.color}"><a class="small muted" href="#stories" style="text-decoration:none">← Stories</a>
+   <h1>${th.icon} ${esc(st.title)}</h1><div class="small muted" style="margin-bottom:14px">${esc(st.character.name)} · ${esc(th.name)}</div>
+   <div class="card"><h3>1 · Start in Gemini</h3><ol class="steps-l small"><li>Copy the prompt.</li><li>Open Gemini and start a <b>new chat</b>.</li><li>Paste it and send – your adventure begins. Play it right there.</li></ol>
+     <div class="row" style="margin-top:14px"><button class="btn pri big" data-act="copyStart" data-id="${st.id}">📋 Copy prompt</button><a class="btn big" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a></div>
+     <details style="margin-top:14px"><summary class="small muted">Preview prompt</summary><textarea class="pv" readonly style="margin-top:8px">${esc(startPrompt(st))}</textarea></details></div>
+   <div class="card"><h3>2 · Remember your chat</h3>
+     <label class="f"><b>Link to your Gemini chat (optional)</b><input type="text" data-note="chatUrl" value="${esc(st.notes.chatUrl)}" placeholder="https://gemini.google.com/app/…"></label>
+     ${st.notes.chatUrl ? `<a class="btn sm" href="${esc(st.notes.chatUrl)}" target="_blank" rel="noopener">Open chat ↗</a>` : ''}
+     <label class="f" style="margin-top:12px"><b>Note (shown in your story list)</b><textarea data-note="note" rows="2" placeholder="e.g. Chapter 3, just arrived at the harbour">${esc(st.notes.note)}</textarea></label></div>
+   <div class="card"><h3>3 · Chat getting too long? Start fresh</h3><p class="small muted">Very long chats get less accurate. Carry on in a fresh chat like this:</p>
+     <ol class="steps-l small"><li>Copy the request below and send it in your old chat.</li><li>Paste Gemini's summary here.</li><li>Copy the continue-prompt and paste it into a new chat.</li></ol>
+     <div class="row" style="margin:12px 0"><button class="btn" data-act="copySummaryReq">📋 Copy summary request</button></div>
+     <label class="f"><b>Summary from Gemini</b><textarea data-note="summary" rows="6" placeholder="Paste it here …">${esc(st.notes.summary)}</textarea></label>
+     <button class="btn pri" data-act="copyResume" data-id="${st.id}">📋 Copy continue-prompt</button></div>
+   <div class="card"><div class="row"><button class="btn sm" data-act="rename" data-id="${st.id}">✎ Rename</button><button class="btn sm" data-act="style" data-id="${st.id}">🎭 Change style</button><span></span></div></div></main>`;
 }
-function renderLog(initial) {
-  const el = $('#login'); if (!el) return;
-  const st = cur, msgs = st.messages;
-  let h = msgs.map((m, i) => m.role === 'gm'
-    ? `<div class="msg gm ${i === 0 ? 'first' : ''}" data-i="${i}">${md(m.text)}</div>`
-    : `<div class="msg pl" data-i="${i}">${esc(m.text)}${m.roll && st.settings.dice && !m.text.startsWith('((') ? `<small title="Verdeckter Wurf, den der Spielleiter bei riskanten Aktionen verwendet">🎲 ${m.roll}</small>` : ''}</div>`).join('');
-  if (ui.busy) h += `<div class="msg gm"><span class="dots"><span></span><span></span><span></span></span> <span class="muted small">Der Spielleiter erzählt …</span></div>`;
-  if (ui.error) h += `<div class="banner err"><span>⚠ ${esc(ui.error)}</span><button class="btn sm" data-act="retry">Erneut versuchen</button>${msgs.length && msgs[msgs.length - 1].role === 'player' ? '<button class="btn sm" data-act="takeback">Eingabe zurücknehmen</button>' : ''}${!settings.apiKey ? '<button class="btn sm pri" data-act="settings">API-Key eintragen</button>' : ''}</div>`;
-  if (st.state.game_over && !ui.busy) h += `<div class="over"><b>☠ Ende dieser Geschichte</b><div class="small">Du kannst den letzten Zug zurücknehmen oder ein neues Abenteuer starten.</div></div>`;
-  el.innerHTML = h;
-  const lastGM = msgs[msgs.length - 1], over = st.state.game_over;
-  $('#choices').innerHTML = (!ui.busy && !ui.error && !over && lastGM?.role === 'gm') ? (lastGM.choices || []).map(c => `<button class="choice" data-act="choice" data-v="${esc(c)}">${esc(c)}</button>`).join('') : '';
-  const comp = $('#inp'); comp.disabled = ui.busy || over; $('#send').disabled = ui.busy || over;
-  const log = $('#log');
-  requestAnimationFrame(() => {
-    if (initial) { log.style.scrollBehavior = 'auto'; log.scrollTop = log.scrollHeight; log.style.scrollBehavior = ''; return; }
-    const lastGmEl = [...el.querySelectorAll('.msg.gm[data-i]')].pop();
-    if (ui.busy || ui.error || !lastGmEl) log.scrollTop = log.scrollHeight; else lastGmEl.scrollIntoView({ block: 'start' });
-  });
+async function styleDialog(st) {
+  const s = st.settings;
+  await modal({ title: 'Change style', body: `<label class="f"><b>Length of replies</b><select id="g-l"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Detailed</option></select></label>
+    <label class="f"><b>Content</b><select id="g-m"><option value="teen">Teen-friendly</option><option value="mature">Mature</option></select></label>
+    <label class="f"><b>Special wishes</b><textarea id="g-x" rows="3"></textarea></label><div class="desc">Applies to the next prompt you copy. In a running chat, just tell Gemini what to change.</div>`,
+    mount: m => { $('#g-l', m).value = s.length; $('#g-m', m).value = s.mature; $('#g-x', m).value = s.wishes || ''; },
+    actions: [{ label: 'Cancel', value: null }, { label: 'Apply', pri: true, run: m => { s.length = $('#g-l', m).value; s.mature = $('#g-m', m).value; s.wishes = $('#g-x', m).value.trim(); saveStory(st); toast('Applied'); route(); } }] });
 }
-function renderSide() {
-  const side = $('#side'); if (!side) return; const st = cur, S = st.state, c = st.character, th = T(st.themeId);
-  const pct = Math.max(0, Math.min(100, S.hp / (S.maxHp || 1) * 100));
-  side.innerHTML = `<h2>${esc(c.name)}</h2><div class="small muted">${[c.origin, c.role].filter(Boolean).map(esc).join(' · ')}</div>
-   <h3>Gesundheit</h3><div class="bar"><i style="width:${pct}%"></i></div><div class="kv"><span>${S.hp} / ${S.maxHp}</span></div>
-   ${th.resLabel && S.resMax ? `<h3>${esc(th.resLabel)}</h3><div class="bar r"><i style="width:${(S.res ?? 0) / S.resMax * 100}%"></i></div><div class="kv"><span>${S.res ?? 0} / ${S.resMax}</span></div>` : ''}
-   ${S.location ? `<h3>Ort</h3><div>${esc(S.location)}</div>` : ''}
-   <h3>Attribute</h3>${attrNames(th).map(n => `<div class="kv"><span>${esc(n)}</span><b>${c.attrs[n] ?? 1}</b></div>`).join('')}
-   ${c.traits.length || c.flaws.length ? `<h3>Eigenschaften</h3><div class="small">${c.traits.map(esc).join(', ')}${c.traits.length && c.flaws.length ? '<br>' : ''}<span class="muted">${c.flaws.map(esc).join(', ')}</span></div>` : ''}
-   <h3>Inventar</h3>${S.inventory.length ? `<ul>${S.inventory.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '<div class="muted small">leer</div>'}
-   <h3>Aufträge</h3>${S.quests.length ? `<ul>${S.quests.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '<div class="muted small">keine</div>'}
-   <h3>Gedächtnis des Spielleiters</h3><textarea id="mem" spellcheck="false">${esc(S.memory)}</textarea><div class="desc">Das Langzeitgedächtnis – du kannst es korrigieren, falls Gemini etwas vergisst oder falsch behält.</div>`;
-  $('#mem').onchange = e => { cur.state.memory = e.target.value; saveStory(cur); toast('Gedächtnis gespeichert'); };
-}
-async function generate() {
-  const st = cur;
-  if (!settings.apiKey) { ui.error = 'Es ist noch kein API-Key hinterlegt.'; renderLog(); openSettings(); return; }
-  ui.busy = true; ui.error = null; renderLog();
-  try {
-    const { text, finish } = await askGM(st);
-    const o = parseGM(text);
-    const first = st.messages.length === 0;
-    st.state = mergeState(st.state, o.state);
-    const msg = { role: 'gm', text: String(o.narrative || text).trim(), choices: (Array.isArray(o.choices) ? o.choices : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 5), ts: Date.now(), state: clone(st.state) };
-    if (finish === 'MAX_TOKENS') msg.text += '\n\n*(Antwort wurde vom Modell abgeschnitten.)*';
-    if (first && typeof o.title === 'string' && o.title.trim()) st.title = o.title.trim().replace(/^["„]|["“]$/g, '').slice(0, 80);
-    st.messages.push(msg); saveStory(st);
-    if (cur === st) { ui.error = null; $('#gtitle') && ($('#gtitle').textContent = T(st.themeId).icon + ' ' + st.title); }
-  } catch (e) { if (cur === st) ui.error = friendly(e); }
-  finally { if (cur === st) { ui.busy = false; renderLog(); renderSide(); $('#inp')?.focus(); } }
-}
-function submit(text) {
-  text = (text || '').trim(); if (!text || ui.busy || cur.state.game_over) return;
-  const m = { role: 'player', text, ts: Date.now() }; if (cur.settings.dice && !text.startsWith('((')) m.roll = 1 + Math.floor(Math.random() * 20);
-  cur.messages.push(m); saveStory(cur); generate();
-}
-function sendInput() { const i = $('#inp'); const v = i.value; if (!v.trim()) return; i.value = ''; i.style.height = ''; submit(v); }
-function undoState() { const lastGM = [...cur.messages].reverse().find(m => m.role === 'gm'); if (lastGM?.state) cur.state = clone(lastGM.state); else if (!cur.messages.length) { const th = T(cur.themeId); cur.state = { hp: 20, maxHp: 20, location: '', inventory: [...cur.character.items], quests: [], memory: '', game_over: false, ...(th.resLabel ? { res: 10, resMax: 10 } : {}) }; } }
-function takeBack() {
-  const ms = cur.messages; if (ui.busy) return null; let txt = '';
-  if (ms.length && ms[ms.length - 1].role === 'gm') { if (ms.length === 1) return null; ms.pop(); }
-  if (ms.length && ms[ms.length - 1].role === 'player') txt = ms.pop().text;
-  undoState(); ui.error = null; saveStory(cur); return txt;
-}
-function regenerate() { if (ui.busy) return; const ms = cur.messages; if (!ms.length || ms[ms.length - 1].role !== 'gm') return toast('Es gibt keine Antwort zum Neugenerieren.'); ms.pop(); undoState(); saveStory(cur); renderSide(); generate(); }
-function exportStory(st) {
-  const th = T(st.themeId);
-  const txt = `${st.title}\n${'='.repeat(st.title.length)}\n${th.name} · ${st.character.name}\n\n` + st.messages.map(m => m.role === 'gm' ? m.text.replace(/\*\*?/g, '') : '» ' + m.text).join('\n\n');
-  download(st.title.replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.txt', txt);
-}
-async function openGameMenu() {
-  const v = await modal({ title: 'Menü', body: `<div class="menu">
-    <button class="btn" data-v="rename">✎ Geschichte umbenennen</button>
-    <button class="btn" data-v="gm">🎭 Spielleiter-Einstellungen ändern</button>
-    <button class="btn" data-v="regen">↻ Letzte Antwort neu generieren</button>
-    <button class="btn" data-v="undo">↶ Letzten Zug zurücknehmen</button>
-    <button class="btn" data-v="exp">⬇ Als Textdatei exportieren</button>
-    <button class="btn" data-v="set">⚙ API / Modell</button></div>`, actions: [{ label: 'Schließen', value: null }],
-    mount: (root, close) => root.querySelectorAll('.menu [data-v]').forEach(b => b.addEventListener('click', () => close(b.dataset.v))) });
-  if (v) doMenu(v);
-}
-async function doMenu(v) {
-  if (v === 'rename') { const n = await promptBox('Geschichte umbenennen', 'Titel', cur.title); if (n) { cur.title = n; saveStory(cur); $('#gtitle').textContent = T(cur.themeId).icon + ' ' + n; } }
-  else if (v === 'regen') regenerate();
-  else if (v === 'undo') { const t = takeBack(); if (t === null) toast('Nichts zum Zurücknehmen.'); else { renderLog(); renderSide(); $('#inp').value = t; $('#inp').focus(); toast('Zug zurückgenommen'); } }
-  else if (v === 'exp') exportStory(cur);
-  else if (v === 'set') openSettings();
-  else if (v === 'gm') {
-    const s = cur.settings;
-    const r = await modal({ title: 'Spielleiter-Einstellungen', body: `
-      <label class="f"><b>Schwierigkeit</b><select id="g-d"><option value="leicht">Entspannt</option><option value="normal">Normal</option><option value="hart">Hart</option></select></label>
-      <label class="f"><b>Antwortlänge</b><select id="g-l"><option value="kurz">Kurz</option><option value="mittel">Mittel</option><option value="lang">Ausführlich</option></select></label>
-      <label class="f"><b>Würfelproben</b><select id="g-w"><option value="true">An</option><option value="false">Aus</option></select></label>
-      <label class="f"><b>Inhalte</b><select id="g-m"><option value="jugend">Jugendfrei</option><option value="reif">Reif</option></select></label>
-      <label class="f"><b>Wünsche an den Spielleiter</b><textarea id="g-x" rows="3"></textarea></label>`,
-      mount: m => { $('#g-d', m).value = s.difficulty; $('#g-l', m).value = s.length; $('#g-w', m).value = String(!!s.dice); $('#g-m', m).value = s.mature; $('#g-x', m).value = s.wishes || ''; },
-      actions: [{ label: 'Abbrechen', value: null }, { label: 'Übernehmen', pri: true, run: m => { s.difficulty = $('#g-d', m).value; s.length = $('#g-l', m).value; s.dice = $('#g-w', m).value === 'true'; s.mature = $('#g-m', m).value; s.wishes = $('#g-x', m).value.trim(); saveStory(cur); renderLog(); toast('Übernommen – gilt ab der nächsten Antwort'); } }] });
-    void r;
-  }
-}
-/* =====================================================================
-   Events & Routing
-   ===================================================================== */
+
+/* ===== Events & routing ===== */
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   switch (a) {
-    case 'settings': openSettings(); break;
     case 'export': exportAll(); break;
     case 'import': $('#imp').click(); break;
-    case 'rename': { const s = loadStory(b.dataset.id); const n = await promptBox('Umbenennen', 'Titel', s.title); if (n) { s.title = n; saveStory(s); viewStories(); } break; }
-    case 'delete': { const s = loadStory(b.dataset.id); if (await confirmBox('Geschichte löschen?', `„${esc(s.title)}“ wird unwiderruflich gelöscht.`, 'Löschen', true)) { LS.del('ta.story.' + s.id); viewStories(); toast('Gelöscht'); } break; }
+    case 'rename': { const s = loadStory(b.dataset.id); const n = await promptBox('Rename', 'Title', s.title); if (n) { s.title = n; saveStory(s); route(); } break; }
+    case 'delete': { const s = loadStory(b.dataset.id); if (await confirmBox('Delete story?', `"${esc(s.title)}" will be deleted permanently.`, 'Delete', true)) { LS.del('ta.story.' + s.id); viewStories(); toast('Deleted'); } break; }
     case 'step': wstep = +b.dataset.i; renderWizard(); break;
     case 'wnext': wstep = Math.min(STEPS.length - 1, wstep + 1); renderWizard(); window.scrollTo(0, 0); break;
     case 'wprev': wstep = Math.max(0, wstep - 1); renderWizard(); window.scrollTo(0, 0); break;
     case 'wrandom': randomizeDraft(); break;
-    case 'rname': { const th = T(wTheme); draft.char.name = pick(th.names); saveDraft(); renderWizard(); break; }
-    case 'chip': { const g = b.dataset.g, v = b.dataset.v, max = +b.dataset.max, arr = draft.char[g]; const i = arr.indexOf(v);
-      if (i >= 0) arr.splice(i, 1); else if (arr.length >= max) { toast(`Maximal ${max} auswählbar`); break; } else arr.push(v); saveDraft(); renderWizard(); break; }
-    case 'attr': { const n = b.dataset.n, d = +b.dataset.d, c = draft.char.attrs; const nv = c[n] + d;
-      if (nv < 1 || nv > ATTR_MAX) break; if (d > 0 && spent() >= POOL) { toast('Keine Punkte mehr übrig'); break; } c[n] = nv; saveDraft(); renderWizard(); break; }
-    case 'seg': { let v = b.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false; setPath(draft, b.dataset.k, v); saveDraft(); renderWizard(); break; }
-    case 'start': startAdventure(); break;
-    case 'send': sendInput(); break;
-    case 'choice': submit(b.dataset.v); break;
-    case 'retry': generate(); break;
-    case 'takeback': { const t = takeBack(); renderLog(); renderSide(); if (t) $('#inp').value = t; break; }
-    case 'menu': openGameMenu(); break;
-    case 'side': $('#side').classList.toggle('open'); break;
+    case 'rname': draft.char.name = pick(T(wTheme).names); saveDraft(); renderWizard(); break;
+    case 'chip': { const arr = getPath(draft, b.dataset.p), v = b.dataset.v, i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else if (arr.length >= +b.dataset.max) { toast(`At most ${b.dataset.max}`); break; } else arr.push(v); saveDraft(); renderWizard(); break; }
+    case 'seg': setPath(draft, b.dataset.k, b.dataset.v); saveDraft(); renderWizard(); break;
+    case 'finish': finishWizard(); break;
+    case 'copyStart': { const st = loadStory(b.dataset.id); const ok = await copyText(startPrompt(st)); saveStory(st); toast(ok ? 'Prompt copied – paste it into a new Gemini chat' : 'Copy blocked – open "Preview prompt" and copy manually'); break; }
+    case 'copySummaryReq': toast((await copyText(SUMMARY_REQUEST)) ? 'Copied – send it in your old chat' : 'Copy blocked'); break;
+    case 'copyResume': { const st = loadStory(b.dataset.id); if (!(st.notes.summary || '').trim()) { toast('Paste the summary first.'); break; } toast((await copyText(resumePrompt(st))) ? 'Copied – paste it into a new chat' : 'Copy blocked'); break; }
+    case 'style': styleDialog(loadStory(b.dataset.id)); break;
   }
 });
 document.addEventListener('input', e => {
-  const b = e.target.closest('[data-bind]'); if (!b || !draft) return;
-  setPath(draft, b.dataset.bind, b.value); saveDraft(); if (/origin|role/.test(b.dataset.bind)) updateDescs();
+  const n = e.target.closest('[data-note]');
+  if (n) { const id = location.hash.split('/')[1], st = loadStory(id); if (st) { st.notes = st.notes || {}; st.notes[n.dataset.note] = n.value; saveStory(st); } return; }
+  const b = e.target.closest('[data-bind]'); if (!b || !draft) return; setPath(draft, b.dataset.bind, b.value); saveDraft(); if (/origin/.test(b.dataset.bind)) updateDescs();
 });
-
 function route() {
-  const h = location.hash.replace(/^#/, '') || 'home'; const [r, id] = h.split('/');
-  if (r === 'play' && id) viewPlay(id);
-  else if (r === 'stories') { cur = null; viewStories(); }
-  else if (r === 'new' && id) { cur = null; viewCreate(id); }
-  else { cur = null; viewHome(); }
-  if (r !== 'play') window.scrollTo(0, 0);
+  const [r, id] = (location.hash.replace(/^#/, '') || 'home').split('/');
+  if (r === 'story' && id) viewStory(id); else if (r === 'stories') viewStories(); else if (r === 'new' && id) viewCreate(id); else viewHome();
+  window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
-/* iOS: Tastatur überlagert die Seite – Spielfläche an sichtbaren Bereich anpassen */
-if (window.visualViewport) {
-  const fit = () => { document.documentElement.style.setProperty('--vh', visualViewport.height + 'px'); if (document.body.classList.contains('play')) { window.scrollTo(0, 0); const l = $('#log'); if (l && document.activeElement === $('#inp')) l.scrollTop = l.scrollHeight; } };
-  visualViewport.addEventListener('resize', fit); fit();
-}
-/* Speicher vor automatischem Aufräumen schützen, Offline-Start ermöglichen */
 try { navigator.storage?.persist?.(); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 route();

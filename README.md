@@ -1,6 +1,5 @@
-# Abenteuer-Archiv
+# Adventure Forge
 
-Textadventures mit Gemini als Spielleiter. Installierbare Web-App (PWA), alle Daten (API-Key, Spielstände) bleiben im Browser des Nutzers.
+A prompt builder for text adventures played in Gemini. Create your character and world, get a ready-made prompt, paste it into a new Gemini chat and play there. No API key, no backend: stories are stored in your browser only.
 
-- Eigenen Gemini API-Key in den Einstellungen (⚙) eintragen: https://aistudio.google.com/apikey
-- Spielstände regelmäßig über "Backup aller Geschichten" sichern.
+Installable as a web app (PWA). Back up your stories regularly via "Stories → Backup".
